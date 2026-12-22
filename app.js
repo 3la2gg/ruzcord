@@ -630,35 +630,59 @@ async function acceptFriendRequest(reqUser) {
     presence: state.profile.presence || "online",
     custom_status: state.profile.custom_status || "",
   };
-  await fbFns.setDoc(fbFns.doc(db, "friendships", state.profile.id, "list", target.id), target);
-  await fbFns.setDoc(fbFns.doc(db, "friendships", target.id, "list", state.profile.id), me);
-  try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "incoming", target.id)); } catch {}
-  try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", target.id, "outgoing", state.profile.id)); } catch {}
-  showToast(
-    state.lang === "ar" ? "تم قبول الطلب" : "Friend Added",
-    state.lang === "ar" ? `أصبحتما أصدقاء مع @${target.username}` : `You are now friends with @${target.username}!`
-  );
+  try {
+    await fbFns.setDoc(fbFns.doc(db, "friendships", state.profile.id, "list", target.id), {
+      id: target.id,
+      username: target.username || "user",
+      display_name: target.display_name || target.username || "User",
+      avatar_color: target.avatar_color || "#5865f2",
+      avatar_url: target.avatar_url || null,
+      presence: target.presence || "offline",
+      custom_status: target.custom_status || "",
+    });
+    await fbFns.setDoc(fbFns.doc(db, "friendships", target.id, "list", state.profile.id), me);
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "incoming", target.id)); } catch {}
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", target.id, "outgoing", state.profile.id)); } catch {}
+    showToast(
+      state.lang === "ar" ? "\u062a\u0645 \u0625\u0636\u0627\u0641\u0629 \u0635\u062f\u064a\u0642" : "Friend Added",
+      state.lang === "ar" ? `\u0623\u0635\u0628\u062d\u062a\u0645\u0627 \u0623\u0635\u062f\u0642\u0627\u0621 \u0645\u0639 @${target.username}` : `You are now friends with @${target.username}!`
+    );
+  } catch (err) {
+    console.error("acceptFriendRequest failed:", err);
+    showToast(
+      state.lang === "ar" ? "\u0641\u0634\u0644 \u0642\u0628\u0648\u0644 \u0627\u0644\u0637\u0644\u0628" : "Failed to accept request",
+      err?.message || String(err)
+    );
+  }
 }
 
 async function declineOrCancelRequest(peerId, direction) {
   if (!db || !fbFns || !peerId) return;
-  if (direction === "incoming") {
-    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "incoming", peerId)); } catch {}
-    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", peerId, "outgoing", state.profile.id)); } catch {}
-  } else {
-    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "outgoing", peerId)); } catch {}
-    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", peerId, "incoming", state.profile.id)); } catch {}
+  try {
+    if (direction === "incoming") {
+      try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "incoming", peerId)); } catch {}
+      try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", peerId, "outgoing", state.profile.id)); } catch {}
+    } else {
+      try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "outgoing", peerId)); } catch {}
+      try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", peerId, "incoming", state.profile.id)); } catch {}
+    }
+  } catch (err) {
+    console.error("declineOrCancelRequest failed:", err);
   }
 }
 
 async function removeFriend(peerId) {
   if (!db || !fbFns || !peerId) return;
-  try { await fbFns.deleteDoc(fbFns.doc(db, "friendships", state.profile.id, "list", peerId)); } catch {}
-  try { await fbFns.deleteDoc(fbFns.doc(db, "friendships", peerId, "list", state.profile.id)); } catch {}
-  showToast(
-    state.lang === "ar" ? "تمت إزالة الصديق" : "Friend Removed",
-    state.lang === "ar" ? "تم حذف الصديق من القائمة." : "Removed from your friends list."
-  );
+  try {
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendships", state.profile.id, "list", peerId)); } catch {}
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendships", peerId, "list", state.profile.id)); } catch {}
+    showToast(
+      state.lang === "ar" ? "\u062a\u0645 \u062d\u0630\u0641 \u0627\u0644\u0635\u062f\u064a\u0642" : "Friend Removed",
+      state.lang === "ar" ? "\u062a\u0645 \u062d\u0630\u0641\u0647 \u0645\u0646 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u0635\u062f\u0642\u0627\u0621." : "Removed from your friends list."
+    );
+  } catch (err) {
+    console.error("removeFriend failed:", err);
+  }
 }
 
 /* ---------- Rendering ---------- */
@@ -1278,13 +1302,40 @@ function renderRightPanel() {
 function subscribeVoiceRoomParticipants(roomId) {
   if (!db || !fbFns || !roomId) return;
   if (unsubVoiceRoom) { unsubVoiceRoom(); unsubVoiceRoom = null; }
-  unsubVoiceRoom = fbFns.onSnapshot(fbFns.collection(db, "voiceRooms", roomId, "peers"), (snap) => {
-    const next = {};
-    snap.docs.forEach((d) => { next[d.id] = { id: d.id, ...d.data() }; });
-    state.voicePeers[roomId] = next;
-    renderSidebar();
-    if (state.mode === "server" && state.activeChannelKind === "voice") renderMain();
-  });
+  unsubVoiceRoom = fbFns.onSnapshot(
+    fbFns.collection(db, "voiceRooms", roomId, "peers"),
+    (snap) => {
+      const prev = state.voicePeers[roomId] || {};
+      const next = {};
+      snap.docs.forEach((d) => { next[d.id] = { id: d.id, ...d.data() }; });
+      state.voicePeers[roomId] = next;
+      // Deterministic offerer (lower uid offers) avoids offer glare between peers.
+      if (state.joinedVoiceRoomId === roomId && db && fbFns) {
+        Object.keys(next).forEach((pid) => {
+          if (pid === state.profile.id || prev[pid] || peerConnections[pid]) return;
+          if (state.profile.id < pid) {
+            createOffer(roomId, pid).catch((e) => console.warn("Offer error:", e));
+          }
+        });
+      }
+      // Clean up peer connections for anyone who left the room.
+      Object.keys(peerConnections).forEach((pid) => {
+        if (next[pid]) return;
+        try { peerConnections[pid].close(); } catch {}
+        delete peerConnections[pid];
+        delete pendingIceCandidates[pid];
+        const audio = document.getElementById(`audio-${pid}`);
+        if (audio) { audio.srcObject = null; audio.remove(); }
+      });
+      renderSidebar();
+      if (state.mode === "server" && state.activeChannelKind === "voice") renderMain();
+    },
+    (err) => {
+      console.warn("Voice peers listener error:", err);
+      els.voiceFeedback.className = "feedback err";
+      els.voiceFeedback.textContent = (state.lang === "ar" ? "خطأ في تحميل المشاركين: " : "Voice participants error: ") + (err?.message || err);
+    }
+  );
 }
 
 async function joinVoiceRoom(serverId, channelId, roomName) {
@@ -1292,17 +1343,30 @@ async function joinVoiceRoom(serverId, channelId, roomName) {
   els.voiceFeedback.className = "feedback";
   els.voiceFeedback.textContent = "";
 
+  if (state.joinedVoiceRoomId === roomId && localStream) {
+    renderAll();
+    return;
+  }
   if (state.joinedVoiceRoomId && state.joinedVoiceRoomId !== roomId) {
     await leaveVoiceRoom();
   }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    els.voiceFeedback.className = "feedback err";
+    els.voiceFeedback.textContent = state.lang === "ar"
+      ? "\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0644\u0627 \u064a\u062f\u0639\u0645 \u0627\u0644\u0635\u0648\u062a \u0623\u0648 \u064a\u062a\u0637\u0644\u0628 HTTPS."
+      : "Voice requires HTTPS and a browser with microphone support.";
+    return;
+  }
 
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
     localStream.getAudioTracks().forEach((tr) => { tr.enabled = !state.muted; });
   } catch (err) {
     els.voiceFeedback.className = "feedback err";
     els.voiceFeedback.textContent = state.lang === "ar"
-      ? "تعذر الوصول للمايكروفون. اسمح بإذن المايك من المتصفح."
+      ? "\u062a\u0639\u0630\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646. \u0627\u0633\u0645\u062d \u0628\u0627\u0644\u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646 \u0645\u0646 \u0627\u0644\u0645\u062a\u0635\u0641\u062d."
       : "Microphone permission denied or unavailable.";
     return;
   }
@@ -1317,16 +1381,7 @@ async function joinVoiceRoom(serverId, channelId, roomName) {
 
   if (!db || !fbFns) return;
   try {
-    // 1. Register ourselves in the room
-    await fbFns.setDoc(fbFns.doc(db, "voiceRooms", roomId, "peers", state.profile.id), {
-      display_name: state.profile.display_name || state.profile.username,
-      avatar_color: state.profile.avatar_color || "#5865f2",
-      avatar_url: state.profile.avatar_url || null,
-      joined_at: Date.now(),
-    });
-    subscribeVoiceRoomParticipants(roomId);
-
-    // 2. Listen to signals BEFORE sending offers (fixes race condition!)
+    // 1. Listen to signals BEFORE registering (avoids missing answers).
     if (unsubVoiceSignals) { unsubVoiceSignals(); unsubVoiceSignals = null; }
     unsubVoiceSignals = fbFns.onSnapshot(
       fbFns.collection(db, "voiceRooms", roomId, "signals"),
@@ -1334,7 +1389,7 @@ async function joinVoiceRoom(serverId, channelId, roomName) {
         snap.docChanges().forEach(async (change) => {
           if (change.type !== "added") return;
           const sig = change.doc.data();
-          if (sig.to !== state.profile.id || sig.from === state.profile.id) return;
+          if (!sig || sig.to !== state.profile.id || sig.from === state.profile.id) return;
           try {
             if (sig.type === "offer") await handleOffer(roomId, sig.from, sig.sdp);
             else if (sig.type === "answer") await handleAnswer(sig.from, sig.sdp);
@@ -1342,17 +1397,38 @@ async function joinVoiceRoom(serverId, channelId, roomName) {
           } catch (e) { console.warn("Signal error:", e); }
           try { await fbFns.deleteDoc(change.doc.ref); } catch {}
         });
+      },
+      (err) => {
+        console.warn("Voice signals listener error:", err);
+        els.voiceFeedback.className = "feedback err";
+        els.voiceFeedback.textContent = (state.lang === "ar" ? "\u062e\u0637\u0623 \u0641\u064a \u0627\u062a\u0635\u0627\u0644 \u0627\u0644\u0635\u0648\u062a: " : "Voice connection error: ") + (err?.message || err);
       }
     );
 
-    // 3. Send WebRTC offers to existing peers
-    const peersSnap = await fbFns.getDocs(fbFns.collection(db, "voiceRooms", roomId, "peers"));
-    for (const d of peersSnap.docs) {
-      if (d.id !== state.profile.id) await createOffer(roomId, d.id);
-    }
+    // 2. Register in the room; subscribeVoiceRoomParticipants initiates offers to existing peers.
+    await fbFns.setDoc(fbFns.doc(db, "voiceRooms", roomId, "peers", state.profile.id), {
+      display_name: state.profile.display_name || state.profile.username,
+      avatar_color: state.profile.avatar_color || "#5865f2",
+      avatar_url: state.profile.avatar_url || null,
+      joined_at: Date.now(),
+    });
+    subscribeVoiceRoomParticipants(roomId);
   } catch (err) {
+    console.error("joinVoiceRoom failed:", err);
     els.voiceFeedback.className = "feedback err";
-    els.voiceFeedback.textContent = err.message || "Failed to connect to voice room.";
+    const msg = err?.code === "permission-denied"
+      ? (state.lang === "ar" ? "\u062a\u0645 \u0631\u0641\u0636 \u0627\u0644\u0625\u0630\u0646 \u0645\u0646 Firestore \u0644\u0644\u0631\u0648\u0645\u0627\u062a \u0627\u0644\u0635\u0648\u062a\u064a\u0629. \u062a\u0623\u0643\u062f \u0645\u0646 \u0646\u0634\u0631 \u0642\u0648\u0627\u0639\u062f firestore.rules." : "Permission denied by Firestore for voice rooms. Deploy the updated firestore.rules.")
+      : (err?.message || "Failed to connect to voice room.");
+    els.voiceFeedback.textContent = msg;
+    try { if (localStream) { localStream.getTracks().forEach((tr) => tr.stop()); localStream = null; } } catch {}
+    if (unsubVoiceSignals) { unsubVoiceSignals(); unsubVoiceSignals = null; }
+    if (unsubVoiceRoom) { unsubVoiceRoom(); unsubVoiceRoom = null; }
+    state.joinedVoiceRoomId = null;
+    state.joinedVoiceServerId = null;
+    state.joinedVoiceChannelId = null;
+    state.joinedVoiceRoomName = "";
+    els.voiceStatusBar.classList.add("hidden");
+    renderAll();
   }
 }
 
@@ -1384,6 +1460,14 @@ function getOrCreatePC(roomId, peerId) {
     audio.muted = state.deafened;
     audio.play().catch(() => {});
   };
+  pc.oniceconnectionstatechange = () => {
+    if (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed") {
+      try { pc.close(); } catch {}
+      if (peerConnections[peerId] === pc) delete peerConnections[peerId];
+      const audio = document.getElementById(`audio-${peerId}`);
+      if (audio) { audio.srcObject = null; audio.remove(); }
+    }
+  };
   peerConnections[peerId] = pc;
   return pc;
 }
@@ -1412,6 +1496,7 @@ async function createOffer(roomId, peerId) {
 
 async function handleOffer(roomId, peerId, sdp) {
   const pc = getOrCreatePC(roomId, peerId);
+  if (pc.signalingState === "have-local-offer") return; // deterministic tie-break prevents glare
   await pc.setRemoteDescription(new RTCSessionDescription(sdp));
   await flushQueuedCandidates(peerId, pc);
   const answer = await pc.createAnswer();
@@ -1451,6 +1536,7 @@ async function leaveVoiceRoom() {
   state.joinedVoiceRoomName = "";
   els.voiceStatusBar.classList.add("hidden");
   if (unsubVoiceSignals) { unsubVoiceSignals(); unsubVoiceSignals = null; }
+  if (unsubVoiceRoom) { unsubVoiceRoom(); unsubVoiceRoom = null; }
   Object.values(peerConnections).forEach((pc) => pc.close());
   Object.keys(peerConnections).forEach((k) => delete peerConnections[k]);
   Object.keys(pendingIceCandidates).forEach((k) => delete pendingIceCandidates[k]);
@@ -1729,26 +1815,37 @@ els.addFriendForm.addEventListener("submit", async (e) => {
   const target = cleanUsername(els.friendTargetInput.value);
   if (!target) return;
   els.addFriendFeedback.className = "feedback";
+  els.addFriendFeedback.textContent = "";
   if (target === cleanUsername(state.profile.username)) {
     els.addFriendFeedback.className = "feedback err";
-    els.addFriendFeedback.textContent = "You can't add yourself.";
+    els.addFriendFeedback.textContent = state.lang === "ar" ? "لا يمكنك إضافة نفسك." : "You can't add yourself.";
     return;
   }
-  if (db && fbFns && auth?.currentUser) {
+  if (!(db && fbFns && auth?.currentUser && state.profile?.id)) {
+    els.addFriendFeedback.className = "feedback err";
+    els.addFriendFeedback.textContent = state.lang === "ar" ? "الاتصال غير جاهز. جرّب مرة أخرى." : "Connection not ready. Try again.";
+    return;
+  }
+  try {
     const snap = await fbFns.getDocs(fbFns.query(fbFns.collection(db, "users"), fbFns.where("username", "==", target)));
     if (snap.empty) {
       els.addFriendFeedback.className = "feedback err";
-      els.addFriendFeedback.textContent = `No user found with username @${target}.`;
+      els.addFriendFeedback.textContent = state.lang === "ar" ? `لم يتم العثور على مستخدم باسم @${target}.` : `No user found with username @${target}.`;
       return;
     }
     const fdoc = snap.docs[0];
     const fdata = { id: fdoc.id, ...fdoc.data() };
+    if (fdata.id === state.profile.id) {
+      els.addFriendFeedback.className = "feedback err";
+      els.addFriendFeedback.textContent = state.lang === "ar" ? "لا يمكنك إضافة نفسك." : "You can't add yourself.";
+      return;
+    }
     if (state.friends.some((f) => f.id === fdata.id)) {
       els.addFriendFeedback.className = "feedback err";
       els.addFriendFeedback.textContent = state.lang === "ar" ? `أنتما أصدقاء بالفعل مع @${target}!` : `You are already friends with @${target}!`;
       return;
     }
-    // If they already sent us a request, accept it automatically!
+    // If they already sent us a request, accept it automatically.
     if (state.incomingRequests.some((r) => r.id === fdata.id)) {
       await acceptFriendRequest(fdata);
       els.addFriendFeedback.textContent = state.lang === "ar" ? `تم قبول طلب @${target} — أصبحتما أصدقاء!` : `Accepted @${target}'s request — you are now friends!`;
@@ -1756,7 +1853,8 @@ els.addFriendForm.addEventListener("submit", async (e) => {
       return;
     }
     if (state.outgoingRequests.some((r) => r.id === fdata.id)) {
-      els.addFriendFeedback.textContent = state.lang === "ar" ? `أرسلت طلباً بالفعل إلى @${target}.` : `Friend request already sent to @${target}.`;
+      els.addFriendFeedback.className = "feedback err";
+      els.addFriendFeedback.textContent = state.lang === "ar" ? `لقد أرسلت طلب صداقة بالفعل إلى @${target}.` : `Friend request already sent to @${target}.`;
       return;
     }
     const me = {
@@ -1770,12 +1868,28 @@ els.addFriendForm.addEventListener("submit", async (e) => {
       created_at: Date.now(),
     };
     await fbFns.setDoc(fbFns.doc(db, "friendRequests", fdata.id, "incoming", state.profile.id), me);
-    await fbFns.setDoc(fbFns.doc(db, "friendRequests", state.profile.id, "outgoing", fdata.id), { ...fdata, created_at: Date.now() });
+    await fbFns.setDoc(fbFns.doc(db, "friendRequests", state.profile.id, "outgoing", fdata.id), {
+      id: fdata.id,
+      username: fdata.username || target,
+      display_name: fdata.display_name || fdata.username || target,
+      avatar_color: fdata.avatar_color || "#5865f2",
+      avatar_url: fdata.avatar_url || null,
+      presence: fdata.presence || "offline",
+      custom_status: fdata.custom_status || "",
+      created_at: Date.now(),
+    });
     els.addFriendFeedback.textContent = state.lang === "ar"
-      ? `تم إرسال طلب صداقة إلى @${fdata.username}!`
-      : `Friend request sent to @${fdata.username}!`;
+      ? `تم إرسال طلب الصداقة إلى @${fdata.username || target}!`
+      : `Friend request sent to @${fdata.username || target}!`;
+    els.friendTargetInput.value = "";
+  } catch (err) {
+    console.error("Add friend failed:", err);
+    els.addFriendFeedback.className = "feedback err";
+    const msg = err?.code === "permission-denied"
+      ? (state.lang === "ar" ? "تم رفض الإذن من Firestore. تأكد من نشر قواعد firestore.rules الجديدة." : "Permission denied by Firestore. Deploy the updated firestore.rules.")
+      : (err?.message || String(err));
+    els.addFriendFeedback.textContent = (state.lang === "ar" ? "فشل إرسال الطلب: " : "Failed to send request: ") + msg;
   }
-  els.friendTargetInput.value = "";
 });
 
 els.messageForm.addEventListener("submit", async (e) => {
