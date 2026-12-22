@@ -68,6 +68,11 @@ const I18N = {
     ctx_copy: "Copy Username",
     ctx_remove: "Remove Friend",
     ctx_close_dm: "Close DM",
+    ctx_accept_req: "Accept Request",
+    ctx_decline_req: "Ignore Request",
+    ctx_cancel_req: "Cancel Request",
+    privacy_dm_title: "Friends-Only Direct Messages",
+    privacy_dm_desc: "Require people to be accepted friends before they can send you a message.",
   },
   ar: {
     auth_subtitle: "تواصل سريع ومرتّب مع أصدقائك من كل جهاز.",
@@ -131,6 +136,11 @@ const I18N = {
     ctx_copy: "نسخ اليوزرنيم",
     ctx_remove: "إزالة الصديق",
     ctx_close_dm: "إغلاق المحادثة",
+    ctx_accept_req: "قبول الطلب",
+    ctx_decline_req: "رفض الطلب",
+    ctx_cancel_req: "إلغاء الطلب",
+    privacy_dm_title: "الرسائل الخاصة للأصدقاء فقط",
+    privacy_dm_desc: "إلزام المستخدم بقبول طلب الصداقة قبل أن يتمكن من مراسلتك.",
   }
 };
 
@@ -186,6 +196,7 @@ const state = {
     custom_status: "",
     presence: "online",
     email: "",
+    require_friend_to_dm: false,
   },
   servers: [],
   activeServerId: null,
@@ -361,7 +372,11 @@ const els = {
   sidebarPendingBadge: document.getElementById("sidebarPendingBadge"),
   tabPendingBadge: document.getElementById("tabPendingBadge"),
   userContextMenu: document.getElementById("userContextMenu"),
+  ctxAcceptReqBtn: document.getElementById("ctxAcceptReqBtn"),
+  ctxDeclineReqBtn: document.getElementById("ctxDeclineReqBtn"),
+  ctxCancelReqBtn: document.getElementById("ctxCancelReqBtn"),
   ctxRemoveFriendBtn: document.getElementById("ctxRemoveFriendBtn"),
+  privacyDmToggle: document.getElementById("privacyDmToggle"),
   ctxCloseDmBtn: document.getElementById("ctxCloseDmBtn"),
   toastStack: document.getElementById("toastStack"),
   remoteAudioContainer: document.getElementById("remoteAudioContainer"),
@@ -528,6 +543,10 @@ async function removeDmThread(peerId) {
 
 async function openDm(user) {
   const full = resolveUser(user.id, user);
+  if (!canMessageUser(full)) {
+    showPrivacyBlockedToast(full);
+    return;
+  }
   await upsertDmThread(full);
   state.mode = "dm";
   state.activeDmUser = full;
@@ -555,12 +574,32 @@ function hideContextMenu() {
   state.ctxFromDm = false;
 }
 
-function openUserContextMenu(x, y, user, fromDm = false) {
+function canMessageUser(targetUser) {
+  if (!targetUser || targetUser.id === state.profile.id) return true;
+  const full = resolveUser(targetUser.id, targetUser);
+  if (!full.require_friend_to_dm) return true;
+  return state.friends.some((f) => f.id === full.id);
+}
+
+function showPrivacyBlockedToast(targetUser) {
+  const uname = targetUser?.username || "user";
+  showToast(
+    state.lang === "ar" ? "الرسائل مقفلة" : "Direct Messages Restricted",
+    state.lang === "ar"
+      ? `@${uname} يقبل الرسائل من الأصدقاء فقط. أرسل طلب صداقة أو اقبل الطلب أولاً.`
+      : `@${uname} only accepts messages from friends. Accept or send a friend request first.`
+  );
+}
+
+function openUserContextMenu(x, y, user, fromDm = false, reqDir = null) {
   const full = resolveUser(user.id, user);
   state.ctxTarget = full;
   state.ctxFromDm = fromDm;
   const isFriend = state.friends.some((f) => f.id === full.id);
-  els.ctxRemoveFriendBtn.classList.toggle("hidden", !isFriend);
+  els.ctxAcceptReqBtn.classList.toggle("hidden", reqDir !== "incoming");
+  els.ctxDeclineReqBtn.classList.toggle("hidden", reqDir !== "incoming");
+  els.ctxCancelReqBtn.classList.toggle("hidden", reqDir !== "outgoing");
+  els.ctxRemoveFriendBtn.classList.toggle("hidden", !isFriend || Boolean(reqDir));
   els.ctxCloseDmBtn.classList.toggle("hidden", !fromDm);
 
   els.userContextMenu.classList.remove("hidden");
@@ -911,7 +950,11 @@ function renderFriendsMain() {
     allPending.forEach((req) => {
       const row = document.createElement("div");
       row.className = "friend-row";
-      row.addEventListener("click", () => openProfileCard(req));
+      row.addEventListener("click", () => openDm(req));
+      row.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        openUserContextMenu(e.clientX, e.clientY, req, false, req._dir);
+      });
 
       const meta = document.createElement("div");
       meta.className = "friend-meta";
@@ -1751,6 +1794,10 @@ els.messageForm.addEventListener("submit", async (e) => {
     created_at: Date.now(),
   };
   if (state.mode === "dm" && state.activeDmUser) {
+    if (!canMessageUser(state.activeDmUser)) {
+      showPrivacyBlockedToast(state.activeDmUser);
+      return;
+    }
     await upsertDmThread(state.activeDmUser);
   }
   if (db && fbFns) {
@@ -1771,6 +1818,7 @@ function openSettings() {
   els.presenceInput.value = state.profile.presence || "online";
   els.bioInput.value = state.profile.bio || "";
   els.languageSelect.value = state.lang;
+  els.privacyDmToggle.checked = Boolean(state.profile.require_friend_to_dm);
   updatePreview();
   els.settingsDialog.showModal();
 }
@@ -1853,6 +1901,7 @@ els.settingsForm.addEventListener("submit", async (e) => {
   state.profile.avatar_color = els.avatarColorInput.value || "#5865f2";
   if (state.pendingAvatarUrl !== undefined) state.profile.avatar_url = state.pendingAvatarUrl;
   state.lang = els.languageSelect.value === "ar" ? "ar" : "en";
+  state.profile.require_friend_to_dm = Boolean(els.privacyDmToggle.checked);
   localStorage.setItem("ruzcord_lang", state.lang);
   localStorage.setItem("ruzcord_web_profile", JSON.stringify(state.profile));
 
@@ -1922,6 +1971,12 @@ els.userContextMenu.querySelectorAll(".ctx-item").forEach((btn) => {
       await removeFriend(target.id);
     } else if (action === "close_dm") {
       await removeDmThread(target.id);
+    } else if (action === "accept_req") {
+      await acceptFriendRequest(target);
+    } else if (action === "decline_req") {
+      await declineOrCancelRequest(target.id, "incoming");
+    } else if (action === "cancel_req") {
+      await declineOrCancelRequest(target.id, "outgoing");
     }
   });
 });
@@ -1930,4 +1985,6 @@ els.userContextMenu.querySelectorAll(".ctx-item").forEach((btn) => {
 applyLanguage();
 renderAll();
 initFirebaseIfConfigured();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js?v=5").then((reg) => reg.update()).catch(() => {});
+}

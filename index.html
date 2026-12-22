@@ -10,7 +10,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Ruzcord</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Auth Overlay (kept clean as requested) -->
@@ -461,7 +461,16 @@
               <option value="ar">العربية (RTL)</option>
             </select>
           </label>
-          <p class="muted" style="font-size:12px;">Version: v4 (Friend Requests + Context Menu + DM Click)</p>
+          <div class="privacy-card">
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong data-i18n="privacy_dm_title">Friends-Only Direct Messages</strong>
+                <span class="muted" data-i18n="privacy_dm_desc">Require people to be accepted friends before they can send you a message.</span>
+              </div>
+              <input id="privacyDmToggle" type="checkbox" class="toggle-checkbox" />
+            </label>
+          </div>
+          <p class="muted" style="font-size:12px;">Version: v5 (Pending Menu + DM Privacy + Mobile Auto-Update)</p>
         </div>
 
         <div class="dialog-actions sticky-actions">
@@ -478,6 +487,9 @@
     <button type="button" class="ctx-item" data-ctx="message" data-i18n="ctx_message">Message</button>
     <button type="button" class="ctx-item" data-ctx="copy" data-i18n="ctx_copy">Copy Username</button>
     <div class="ctx-sep"></div>
+    <button type="button" id="ctxAcceptReqBtn" class="ctx-item accept hidden" data-ctx="accept_req" data-i18n="ctx_accept_req">Accept Request</button>
+    <button type="button" id="ctxDeclineReqBtn" class="ctx-item danger hidden" data-ctx="decline_req" data-i18n="ctx_decline_req">Ignore Request</button>
+    <button type="button" id="ctxCancelReqBtn" class="ctx-item danger hidden" data-ctx="cancel_req" data-i18n="ctx_cancel_req">Cancel Request</button>
     <button type="button" id="ctxRemoveFriendBtn" class="ctx-item danger" data-ctx="remove" data-i18n="ctx_remove">Remove Friend</button>
     <button type="button" id="ctxCloseDmBtn" class="ctx-item hidden" data-ctx="close_dm" data-i18n="ctx_close_dm">Close DM</button>
   </div>
@@ -488,6 +500,6 @@
   <div id="remoteAudioContainer" class="hidden"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>
