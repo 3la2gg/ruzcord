@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5865f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Ruzcord — Chat for Friends</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay (shown when Firebase is configured and user is signed out) -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="icons/icon-192.png" alt="Ruzcord" />
+        <h1>Ruzcord</h1>
+      </div>
+      <p class="muted" data-i18n="auth_subtitle">Fast, clean chat for friends on every device.</p>
+
+      <button type="button" id="authGoogleBtn" class="btn google-btn full-width">
+        <strong>G</strong>
+        <span data-i18n="continue_google">Continue with Google</span>
+      </button>
+
+      <div class="auth-divider"><span data-i18n="or_email">or with email</span></div>
+
+      <form id="authEmailForm" class="auth-form">
+        <input id="authEmailInput" type="email" placeholder="Email" required />
+        <input id="authPasswordInput" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
+        <input id="authUsernameInput" type="text" placeholder="Username (for new accounts, e.g. r.tx1)" maxlength="32" />
+        <div class="auth-btn-row">
+          <button type="submit" id="authLoginBtn" class="btn primary" data-i18n="sign_in">Sign In</button>
+          <button type="button" id="authRegisterBtn" class="btn secondary" data-i18n="sign_up">Create Account</button>
+        </div>
+      </form>
+      <div id="authFeedback" class="feedback err"></div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+    <!-- Servers Rail -->
+    <nav class="servers-rail" aria-label="Servers">
+      <button id="homeBtn" class="server-btn home-btn active" title="Friends & DMs" aria-label="Friends">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.03 2 11c0 2.39 1.03 4.56 2.71 6.18L4 22l4.94-1.97c.97.27 2 .42 3.06.42 5.52 0 10-4.03 10-9s-4.48-9.45-10-9.45zM9 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm6 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>
+        </svg>
+      </button>
+      <div class="rail-divider"></div>
+      <div id="serversList" class="servers-list"></div>
+      <button id="addServerBtn" class="server-btn add-btn" title="Create Server" aria-label="Create Server">+</button>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="channels-sidebar" id="channelsSidebar">
+      <header class="sidebar-header">
+        <span id="sidebarTitle">Friends</span>
+        <button id="sidebarActionBtn" class="icon-btn" title="Add">+</button>
+      </header>
+
+      <div class="channels-scroll" id="friendsSidebarBody">
+        <button id="openFriendsTabBtn" class="channel-item active">
+          <span>👥</span>
+          <span data-i18n="friends">Friends</span>
+        </button>
+        <div class="section-label" data-i18n="direct_messages">DIRECT MESSAGES</div>
+        <div id="dmList" class="channel-group"></div>
+      </div>
+
+      <div class="channels-scroll hidden" id="serverSidebarBody">
+        <div class="section-label" data-i18n="text_channels">TEXT CHANNELS</div>
+        <div id="textChannels" class="channel-group"></div>
+        <div class="section-label" data-i18n="voice_channels">VOICE CHANNELS</div>
+        <div id="voiceChannels" class="channel-group"></div>
+      </div>
+
+      <footer class="user-bar">
+        <div class="avatar-wrap" id="selfProfileTrigger" role="button" tabindex="0" title="Profile Edit">
+          <div class="user-avatar" id="selfAvatar">U</div>
+          <span class="presence-badge online" id="selfPresenceDot"></span>
+        </div>
+        <div class="user-meta" id="selfProfileMeta">
+          <div class="user-name" id="selfName">User</div>
+          <div class="user-sub" id="selfSub">@user</div>
+        </div>
+        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+      </footer>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="chat-area">
+      <header class="chat-header">
+        <button id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Toggle Menu">☰</button>
+        <div class="chat-title">
+          <span class="hash" id="headerIcon">👥</span>
+          <span id="activeTitle">Friends</span>
+        </div>
+        <div class="header-actions">
+          <span class="conn-pill offline" id="connPill">
+            <span class="dot"></span>
+            <span id="connText">Demo Mode</span>
+          </span>
+          <button id="membersToggleBtn" class="icon-btn" title="Members" aria-label="Members">👥</button>
+        </div>
+      </header>
+
+      <!-- Friends View -->
+      <section id="friendsView" class="friends-view">
+        <div class="add-friend-card">
+          <h3 data-i18n="add_friend_title">Add Friend</h3>
+          <p class="muted" data-i18n="add_friend_desc">Add friends using their exact username (e.g. r.tx1).</p>
+          <form id="addFriendForm" class="add-friend-form" autocomplete="off">
+            <input id="friendTargetInput" type="text" placeholder="Enter username..." required />
+            <button type="submit" class="btn primary" data-i18n="send_request">Add Friend</button>
+          </form>
+          <div id="addFriendFeedback" class="feedback"></div>
+        </div>
+
+        <div class="friends-section">
+          <div class="section-label">
+            <span data-i18n="your_username">YOUR USERNAME</span>:
+            <code id="myUsernameChip" class="tag-chip">@user</code>
+            <button id="copyUsernameBtn" class="copy-btn" data-i18n="copy">Copy</button>
+          </div>
+          <div class="section-label"><span data-i18n="all_friends">ALL FRIENDS</span> — <span id="friendsCount">0</span></div>
+          <div id="friendsListMain" class="friends-list-main"></div>
+        </div>
+      </section>
+
+      <!-- Chat View -->
+      <section id="chatView" class="chat-view hidden">
+        <div class="messages-container" id="messagesContainer" aria-live="polite"></div>
+        <form class="composer" id="messageForm" autocomplete="off">
+          <input id="messageInput" type="text" maxlength="2000" placeholder="Message..." />
+          <button type="submit" class="send-btn" data-i18n="send">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Members Sidebar -->
+    <aside class="members-sidebar" id="membersSidebar">
+      <div class="section-label"><span data-i18n="members">MEMBERS</span> — <span id="onlineCount">0</span></div>
+      <div id="membersList" class="members-list"></div>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <dialog id="settingsDialog" class="modal">
+    <div class="modal-card settings-card">
+      <div class="modal-top">
+        <h3 data-i18n="settings_title">Settings</h3>
+        <button type="button" class="icon-btn" data-close="settingsDialog">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="profileTab" data-i18n="tab_profile">Profile Edit</button>
+        <button type="button" class="tab-btn" data-tab="accountTab" data-i18n="tab_account">Account Info</button>
+        <button type="button" class="tab-btn" data-tab="appTab" data-i18n="tab_app">App & Language</button>
+      </div>
+
+      <form id="settingsForm">
+        <!-- Profile Edit Tab -->
+        <div id="profileTab" class="tab-panel active">
+          <div class="profile-preview">
+            <div class="avatar-preview-wrap">
+              <div class="big-avatar" id="previewAvatar">U</div>
+              <input type="file" id="avatarFileInput" accept="image/*" hidden />
+              <button type="button" id="uploadAvatarBtn" class="upload-pill" data-i18n="upload_photo">Upload Photo</button>
+              <button type="button" id="clearAvatarBtn" class="link-btn" data-i18n="remove_photo">Remove</button>
+            </div>
+            <div class="preview-meta">
+              <div id="previewDisplayName" class="preview-name">User</div>
+              <div id="previewUsername" class="muted">@user</div>
+              <div id="previewBio" class="preview-bio"></div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              <span data-i18n="display_name">Display Name</span>
+              <input id="displayNameInput" type="text" maxlength="48" required />
+            </label>
+            <label>
+              <span data-i18n="presence">Presence</span>
+              <select id="presenceInput">
+                <option value="online">🟢 Online</option>
+                <option value="idle">🌙 Idle</option>
+                <option value="dnd">⛔ Do Not Disturb</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            <span data-i18n="status_text">Custom Status / Description</span>
+            <input id="statusInput" type="text" maxlength="80" placeholder="Playing, coding, chilling..." />
+          </label>
+
+          <label>
+            <span data-i18n="bio">Bio / About Me</span>
+            <textarea id="bioInput" rows="3" maxlength="280" placeholder="Tell friends about yourself..."></textarea>
+          </label>
+
+          <div class="color-row">
+            <span class="field-label" data-i18n="avatar_color">Fallback Avatar Color</span>
+            <input id="avatarColorInput" type="color" value="#5865f2" />
+          </div>
+        </div>
+
+        <!-- Account Info Tab -->
+        <div id="accountTab" class="tab-panel">
+          <div class="form-grid">
+            <label>
+              <span data-i18n="username">Username</span>
+              <input id="usernameInput" type="text" maxlength="32" placeholder="r.tx1" required />
+            </label>
+            <label>
+              <span data-i18n="email">Email</span>
+              <input id="emailInput" type="email" maxlength="120" placeholder="you@example.com" />
+            </label>
+          </div>
+
+          <label id="newPasswordWrap">
+            <span data-i18n="new_password">New Password (optional)</span>
+            <input id="newPasswordInput" type="password" minlength="6" placeholder="Min 6 characters" />
+          </label>
+          <div id="accountFeedback" class="feedback"></div>
+
+          <div class="google-box">
+            <h4 data-i18n="account_status_title">Account Status</h4>
+            <p class="muted" id="accountStatusText">Demo Mode — paste your Firebase config into config.js to enable live Google Sign-In & cloud sync.</p>
+            <button type="button" id="signOutBtn" class="btn secondary hidden" data-i18n="sign_out">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- App & Language Tab -->
+        <div id="appTab" class="tab-panel">
+          <label>
+            <span data-i18n="language">Language / اللغة</span>
+            <select id="languageSelect">
+              <option value="en">English (Default)</option>
+              <option value="ar">العربية (Arabic)</option>
+            </select>
+          </label>
+          <div class="google-box">
+            <h4 data-i18n="install_title">Install as App</h4>
+            <p class="muted" data-i18n="install_desc">Add Ruzcord to your phone home screen or PC desktop like a native app.</p>
+            <button type="button" id="installPwaBtn" class="btn primary hidden" data-i18n="install_btn">Install Ruzcord</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" data-close="settingsDialog" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn primary" data-i18n="save">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Create Server Modal -->
+  <dialog id="serverDialog" class="modal">
+    <form method="dialog" class="modal-card" id="serverForm">
+      <h3 data-i18n="create_server">Create Server</h3>
+      <label>
+        <span data-i18n="server_name">Server Name</span>
+        <input id="newServerName" type="text" maxlength="48" placeholder="My Squad" required />
+      </label>
+      <label>
+        <span data-i18n="server_icon">Icon / Emoji (optional)</span>
+        <input id="newServerIcon" type="text" maxlength="4" placeholder="🎮" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" data-close="serverDialog" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn primary" data-i18n="create">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Create Channel Modal -->
+  <dialog id="channelDialog" class="modal">
+    <form method="dialog" class="modal-card" id="channelForm">
+      <h3 data-i18n="create_channel">Create Channel</h3>
+      <label>
+        <span data-i18n="channel_name">Channel Name</span>
+        <input id="newChannelName" type="text" maxlength="48" placeholder="general-chat" required />
+      </label>
+      <label>
+        <span data-i18n="channel_type">Channel Type</span>
+        <select id="newChannelKind">
+          <option value="text">Text (#)</option>
+          <option value="voice">Voice (Preview)</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" data-close="channelDialog" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn primary" data-i18n="create">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
