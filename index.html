@@ -9,11 +9,11 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Ruzcord — Chat for Friends</title>
+  <title>Ruzcord</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Auth Overlay (shown when Firebase is configured and user is signed out) -->
+  <!-- Auth Overlay -->
   <div id="authScreen" class="auth-screen hidden">
     <div class="auth-card">
       <div class="auth-brand">
@@ -34,7 +34,7 @@
         <input id="authPasswordInput" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
         <input id="authUsernameInput" type="text" placeholder="Username (for new accounts, e.g. r.tx1)" maxlength="32" />
         <div class="auth-btn-row">
-          <button type="submit" id="authLoginBtn" class="btn primary" data-i18n="sign_in">Sign In</button>
+          <button type="submit" class="btn primary" data-i18n="sign_in">Sign In</button>
           <button type="button" id="authRegisterBtn" class="btn secondary" data-i18n="sign_up">Create Account</button>
         </div>
       </form>
@@ -42,95 +42,194 @@
     </div>
   </div>
 
-  <!-- Main App Shell -->
+  <!-- App Shell -->
   <div class="app-shell">
     <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
     <!-- Servers Rail -->
     <nav class="servers-rail" aria-label="Servers">
-      <button id="homeBtn" class="server-btn home-btn active" title="Friends & DMs" aria-label="Friends">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2C6.48 2 2 6.03 2 11c0 2.39 1.03 4.56 2.71 6.18L4 22l4.94-1.97c.97.27 2 .42 3.06.42 5.52 0 10-4.03 10-9s-4.48-9.45-10-9.45zM9 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm6 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>
-        </svg>
-      </button>
+      <div class="rail-item active" id="homeRailItem">
+        <span class="rail-pill"></span>
+        <button id="homeBtn" class="server-btn home-btn active" title="Direct Messages & Friends" aria-label="Friends">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M12 3a9 9 0 0 0-8.1 12.9L3 21l5.1-.9A9 9 0 1 0 12 3Zm-3 9.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm6 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/>
+          </svg>
+        </button>
+      </div>
       <div class="rail-divider"></div>
       <div id="serversList" class="servers-list"></div>
-      <button id="addServerBtn" class="server-btn add-btn" title="Create Server" aria-label="Create Server">+</button>
+      <div class="rail-item">
+        <button id="addServerBtn" class="server-btn add-btn" title="Create Server" aria-label="Create Server">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
     </nav>
 
-    <!-- Sidebar -->
+    <!-- Left Sidebar -->
     <aside class="channels-sidebar" id="channelsSidebar">
       <header class="sidebar-header">
-        <span id="sidebarTitle">Friends</span>
-        <button id="sidebarActionBtn" class="icon-btn" title="Add">+</button>
+        <span id="sidebarTitle" class="sidebar-title">Direct Messages</span>
+        <button id="sidebarMenuBtn" class="icon-btn" title="Create Channel" aria-label="Create Channel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
       </header>
 
+      <!-- Friends / DM Sidebar -->
       <div class="channels-scroll" id="friendsSidebarBody">
         <button id="openFriendsTabBtn" class="channel-item active">
-          <span>👥</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
           <span data-i18n="friends">Friends</span>
         </button>
-        <div class="section-label" data-i18n="direct_messages">DIRECT MESSAGES</div>
+
+        <div class="category-row">
+          <span data-i18n="direct_messages">DIRECT MESSAGES</span>
+          <button type="button" id="quickAddDmBtn" class="cat-add-btn" title="Add Friend">+</button>
+        </div>
         <div id="dmList" class="channel-group"></div>
       </div>
 
+      <!-- Server Channels Sidebar -->
       <div class="channels-scroll hidden" id="serverSidebarBody">
-        <div class="section-label" data-i18n="text_channels">TEXT CHANNELS</div>
+        <div class="category-row">
+          <span data-i18n="text_channels">TEXT CHANNELS</span>
+          <button type="button" id="addTextChBtn" class="cat-add-btn" title="Create Text Channel">+</button>
+        </div>
         <div id="textChannels" class="channel-group"></div>
-        <div class="section-label" data-i18n="voice_channels">VOICE CHANNELS</div>
+
+        <div class="category-row" style="margin-top: 14px;">
+          <span data-i18n="voice_channels">VOICE CHANNELS</span>
+          <button type="button" id="addVoiceChBtn" class="cat-add-btn" title="Create Voice Channel">+</button>
+        </div>
         <div id="voiceChannels" class="channel-group"></div>
       </div>
 
+      <!-- Connected Voice Mini Bar -->
+      <div id="voiceStatusBar" class="voice-status-bar hidden">
+        <div class="voice-status-info">
+          <div class="voice-connected-label">
+            <span class="pulse-dot"></span>
+            <span data-i18n="voice_connected">Voice Connected</span>
+          </div>
+          <div id="voiceConnectedRoom" class="voice-room-name">General Voice</div>
+        </div>
+        <button id="disconnectVoiceBtn" class="icon-btn danger" title="Disconnect" aria-label="Disconnect">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- User Control Bar -->
       <footer class="user-bar">
-        <div class="avatar-wrap" id="selfProfileTrigger" role="button" tabindex="0" title="Profile Edit">
-          <div class="user-avatar" id="selfAvatar">U</div>
-          <span class="presence-badge online" id="selfPresenceDot"></span>
+        <div class="user-bar-profile" id="selfProfileTrigger" role="button" tabindex="0" title="Edit Profile">
+          <div class="avatar-wrap">
+            <div class="user-avatar" id="selfAvatar">U</div>
+            <span class="presence-badge online" id="selfPresenceDot"></span>
+          </div>
+          <div class="user-meta">
+            <div class="user-name" id="selfName">User</div>
+            <div class="user-sub" id="selfSub">@user</div>
+          </div>
         </div>
-        <div class="user-meta" id="selfProfileMeta">
-          <div class="user-name" id="selfName">User</div>
-          <div class="user-sub" id="selfSub">@user</div>
+        <div class="user-bar-controls">
+          <button id="muteBtn" class="icon-btn" title="Mute / Unmute" aria-label="Mute">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </button>
+          <button id="deafenBtn" class="icon-btn" title="Deafen / Undeafen" aria-label="Deafen">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+            </svg>
+          </button>
+          <button id="settingsBtn" class="icon-btn" title="User Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </button>
         </div>
-        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
       </footer>
     </aside>
 
     <!-- Main Area -->
     <main class="chat-area">
       <header class="chat-header">
-        <button id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Toggle Menu">☰</button>
-        <div class="chat-title">
-          <span class="hash" id="headerIcon">👥</span>
-          <span id="activeTitle">Friends</span>
+        <div class="header-left">
+          <button id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div class="chat-title">
+            <span class="header-glyph" id="headerIcon">#</span>
+            <span id="activeTitle">Friends</span>
+          </div>
+          <span id="activeSubtitle" class="header-subtitle"></span>
         </div>
         <div class="header-actions">
           <span class="conn-pill offline" id="connPill">
             <span class="dot"></span>
             <span id="connText">Demo Mode</span>
           </span>
-          <button id="membersToggleBtn" class="icon-btn" title="Members" aria-label="Members">👥</button>
+          <button id="membersToggleBtn" class="icon-btn" title="Toggle Members" aria-label="Members">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </button>
         </div>
       </header>
 
       <!-- Friends View -->
       <section id="friendsView" class="friends-view">
         <div class="add-friend-card">
-          <h3 data-i18n="add_friend_title">Add Friend</h3>
-          <p class="muted" data-i18n="add_friend_desc">Add friends using their exact username (e.g. r.tx1).</p>
+          <div class="add-friend-top">
+            <div>
+              <h3 data-i18n="add_friend_title">ADD FRIEND</h3>
+              <p class="muted" data-i18n="add_friend_desc">You can add friends with their exact Ruzcord username.</p>
+            </div>
+            <div class="my-tag-box">
+              <span class="muted" data-i18n="your_username">Your username</span>
+              <div class="tag-copy-row">
+                <code id="myUsernameChip" class="tag-chip">@user</code>
+                <button id="copyUsernameBtn" class="copy-btn" data-i18n="copy">Copy</button>
+              </div>
+            </div>
+          </div>
           <form id="addFriendForm" class="add-friend-form" autocomplete="off">
-            <input id="friendTargetInput" type="text" placeholder="Enter username..." required />
+            <input id="friendTargetInput" type="text" placeholder="Enter a username (e.g. r.tx1)" required />
             <button type="submit" class="btn primary" data-i18n="send_request">Add Friend</button>
           </form>
           <div id="addFriendFeedback" class="feedback"></div>
         </div>
 
         <div class="friends-section">
-          <div class="section-label">
-            <span data-i18n="your_username">YOUR USERNAME</span>:
-            <code id="myUsernameChip" class="tag-chip">@user</code>
-            <button id="copyUsernameBtn" class="copy-btn" data-i18n="copy">Copy</button>
-          </div>
           <div class="section-label"><span data-i18n="all_friends">ALL FRIENDS</span> — <span id="friendsCount">0</span></div>
           <div id="friendsListMain" class="friends-list-main"></div>
+        </div>
+      </section>
+
+      <!-- Voice Room View -->
+      <section id="voiceView" class="voice-view hidden">
+        <div class="voice-stage-card">
+          <div class="voice-stage-head">
+            <div class="voice-badge">VOICE</div>
+            <h2 id="voiceRoomTitle">Voice Lounge</h2>
+            <p class="muted" id="voiceRoomHint" data-i18n="voice_hint">Click Join Voice to talk with friends directly in your browser using WebRTC.</p>
+          </div>
+          <div id="voiceParticipantsGrid" class="voice-grid"></div>
+          <div class="voice-controls-row">
+            <button type="button" id="joinVoiceBtn" class="btn success-btn" data-i18n="join_voice">Join Voice</button>
+            <button type="button" id="stageMuteBtn" class="btn secondary hidden" data-i18n="mute">Mute</button>
+            <button type="button" id="stageLeaveBtn" class="btn danger-btn hidden" data-i18n="leave_voice">Leave</button>
+          </div>
+          <div id="voiceFeedback" class="feedback"></div>
+          <div id="remoteAudioContainer" class="hidden"></div>
         </div>
       </section>
 
@@ -139,17 +238,39 @@
         <div class="messages-container" id="messagesContainer" aria-live="polite"></div>
         <form class="composer" id="messageForm" autocomplete="off">
           <input id="messageInput" type="text" maxlength="2000" placeholder="Message..." />
-          <button type="submit" class="send-btn" data-i18n="send">Send</button>
+          <button type="submit" class="send-btn" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
         </form>
       </section>
     </main>
 
     <!-- Members Sidebar -->
     <aside class="members-sidebar" id="membersSidebar">
-      <div class="section-label"><span data-i18n="members">MEMBERS</span> — <span id="onlineCount">0</span></div>
+      <div class="category-row"><span data-i18n="members">MEMBERS</span> — <span id="onlineCount">0</span></div>
       <div id="membersList" class="members-list"></div>
     </aside>
   </div>
+
+  <!-- Mini Profile Card Modal -->
+  <dialog id="profileCardDialog" class="modal profile-pop-modal">
+    <div class="profile-pop-card">
+      <div class="profile-pop-banner" id="popBanner"></div>
+      <button type="button" class="pop-close-btn" data-close="profileCardDialog">✕</button>
+      <div class="profile-pop-body">
+        <div class="big-avatar pop-avatar" id="popAvatar">U</div>
+        <div class="pop-name" id="popDisplayName">User</div>
+        <div class="muted" id="popUsername">@user</div>
+        <div class="pop-status" id="popStatus"></div>
+        <div class="pop-divider"></div>
+        <div class="pop-label" data-i18n="bio">ABOUT ME</div>
+        <div class="pop-bio" id="popBio"></div>
+        <button type="button" id="popMessageBtn" class="btn primary full-width" style="margin-top: 14px;" data-i18n="message_btn">Message</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Settings Modal -->
   <dialog id="settingsDialog" class="modal">
@@ -166,7 +287,6 @@
       </div>
 
       <form id="settingsForm">
-        <!-- Profile Edit Tab -->
         <div id="profileTab" class="tab-panel active">
           <div class="profile-preview">
             <div class="avatar-preview-wrap">
@@ -208,12 +328,11 @@
           </label>
 
           <div class="color-row">
-            <span class="field-label" data-i18n="avatar_color">Fallback Avatar Color</span>
+            <span class="field-label" data-i18n="avatar_color">Accent & Fallback Avatar Color</span>
             <input id="avatarColorInput" type="color" value="#5865f2" />
           </div>
         </div>
 
-        <!-- Account Info Tab -->
         <div id="accountTab" class="tab-panel">
           <div class="form-grid">
             <label>
@@ -226,7 +345,7 @@
             </label>
           </div>
 
-          <label id="newPasswordWrap">
+          <label>
             <span data-i18n="new_password">New Password (optional)</span>
             <input id="newPasswordInput" type="password" minlength="6" placeholder="Min 6 characters" />
           </label>
@@ -234,12 +353,11 @@
 
           <div class="google-box">
             <h4 data-i18n="account_status_title">Account Status</h4>
-            <p class="muted" id="accountStatusText">Demo Mode — paste your Firebase config into config.js to enable live Google Sign-In & cloud sync.</p>
-            <button type="button" id="signOutBtn" class="btn secondary hidden" data-i18n="sign_out">Sign Out</button>
+            <p class="muted" id="accountStatusText">Demo Mode — keep your config.js to connect to Firebase Cloud.</p>
+            <button type="button" id="signOutBtn" class="btn danger-btn hidden" data-i18n="sign_out">Sign Out</button>
           </div>
         </div>
 
-        <!-- App & Language Tab -->
         <div id="appTab" class="tab-panel">
           <label>
             <span data-i18n="language">Language / اللغة</span>
@@ -266,7 +384,10 @@
   <!-- Create Server Modal -->
   <dialog id="serverDialog" class="modal">
     <form method="dialog" class="modal-card" id="serverForm">
-      <h3 data-i18n="create_server">Create Server</h3>
+      <div class="modal-top">
+        <h3 data-i18n="create_server">Create Server</h3>
+        <button type="button" class="icon-btn" data-close="serverDialog">✕</button>
+      </div>
       <label>
         <span data-i18n="server_name">Server Name</span>
         <input id="newServerName" type="text" maxlength="48" placeholder="My Squad" required />
@@ -285,7 +406,10 @@
   <!-- Create Channel Modal -->
   <dialog id="channelDialog" class="modal">
     <form method="dialog" class="modal-card" id="channelForm">
-      <h3 data-i18n="create_channel">Create Channel</h3>
+      <div class="modal-top">
+        <h3 data-i18n="create_channel">Create Channel</h3>
+        <button type="button" class="icon-btn" data-close="channelDialog">✕</button>
+      </div>
       <label>
         <span data-i18n="channel_name">Channel Name</span>
         <input id="newChannelName" type="text" maxlength="48" placeholder="general-chat" required />
@@ -293,8 +417,8 @@
       <label>
         <span data-i18n="channel_type">Channel Type</span>
         <select id="newChannelKind">
-          <option value="text">Text (#)</option>
-          <option value="voice">Voice (Preview)</option>
+          <option value="text"># Text Channel</option>
+          <option value="voice">🔊 Voice Channel</option>
         </select>
       </label>
       <div class="modal-actions">

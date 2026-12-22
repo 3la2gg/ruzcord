@@ -1,7 +1,7 @@
 {
   "name": "Ruzcord",
   "short_name": "Ruzcord",
-  "description": "Lightweight Discord-like chat app for friends on every device",
+  "description": "Sleek Discord-like chat & voice web app for friends",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#1e1f22",
