@@ -708,3 +708,73 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   .field-row { flex-direction: column; }
   .add-friend-form { flex-direction: column; }
 }
+
+/* v4: Badges, Context Menu, Pending Actions, Toasts */
+.nav-badge, .tab-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+  background: var(--red); color: #fff; font-size: 11px; font-weight: 700; line-height: 1;
+}
+.nav-badge { margin-inline-start: auto; }
+.tab-badge { margin-inline-start: 4px; }
+
+.circle-action-btn.accept:hover { background: rgba(35, 165, 90, 0.22); color: var(--green); }
+.circle-action-btn.decline:hover { background: rgba(242, 63, 67, 0.22); color: var(--red); }
+
+.context-menu {
+  position: fixed;
+  z-index: 200;
+  min-width: 188px;
+  background: #111214;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ctx-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-sec);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 7px 10px;
+  border-radius: 5px;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+.ctx-item:hover { background: var(--accent); color: #fff; }
+.ctx-item.danger { color: #f23f43; }
+.ctx-item.danger:hover { background: var(--red); color: #fff; }
+.ctx-sep { height: 1px; background: var(--border-strong); margin: 4px 6px; }
+
+.toast-stack {
+  position: fixed;
+  bottom: 18px;
+  inset-inline-end: 18px;
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  background: #111214;
+  border: 1px solid var(--accent);
+  color: var(--text-main);
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+  cursor: pointer;
+}
+.toast strong { color: #fff; }

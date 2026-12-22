@@ -1,6 +1,8 @@
 const SVG_HASH = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>';
 const SVG_VOICE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
 const SVG_MSG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z"/></svg>';
+const SVG_CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const SVG_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 const SVG_MORE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 
 const I18N = {
@@ -61,6 +63,11 @@ const I18N = {
     no_online: "No one's around right now.",
     no_friends: "No friends yet. Click Add Friend above!",
     no_pending: "There are no pending friend requests.",
+    ctx_profile: "Profile",
+    ctx_message: "Message",
+    ctx_copy: "Copy Username",
+    ctx_remove: "Remove Friend",
+    ctx_close_dm: "Close DM",
   },
   ar: {
     auth_subtitle: "تواصل سريع ومرتّب مع أصدقائك من كل جهاز.",
@@ -119,6 +126,11 @@ const I18N = {
     no_online: "لا يوجد أصدقاء متصلون حالياً.",
     no_friends: "لا يوجد أصدقاء بعد. اضغط إضافة صديق بالأعلى!",
     no_pending: "لا توجد طلبات صداقة معلقة.",
+    ctx_profile: "عرض البروفايل",
+    ctx_message: "مراسلة",
+    ctx_copy: "نسخ اليوزرنيم",
+    ctx_remove: "إزالة الصديق",
+    ctx_close_dm: "إغلاق المحادثة",
   }
 };
 
@@ -181,6 +193,12 @@ const state = {
   activeChannelKind: "text",
   activeDmUser: null,
   friends: [],
+  incomingRequests: [],
+  outgoingRequests: [],
+  seenIncomingIds: new Set(),
+  requestsInitialized: false,
+  ctxTarget: null,
+  ctxFromDm: false,
   dmThreads: JSON.parse(localStorage.getItem("ruzcord_dm_threads") || "[]"),
   members: [],
   messages: [],
@@ -340,6 +358,12 @@ const els = {
   previewDisplayName: document.getElementById("previewDisplayName"),
   previewUsername: document.getElementById("previewUsername"),
   previewBio: document.getElementById("previewBio"),
+  sidebarPendingBadge: document.getElementById("sidebarPendingBadge"),
+  tabPendingBadge: document.getElementById("tabPendingBadge"),
+  userContextMenu: document.getElementById("userContextMenu"),
+  ctxRemoveFriendBtn: document.getElementById("ctxRemoveFriendBtn"),
+  ctxCloseDmBtn: document.getElementById("ctxCloseDmBtn"),
+  toastStack: document.getElementById("toastStack"),
   remoteAudioContainer: document.getElementById("remoteAudioContainer"),
 };
 
@@ -514,6 +538,90 @@ async function openDm(user) {
   renderAll();
 }
 
+
+/* ---------- Toasts & Context Menu ---------- */
+function showToast(title, subtitle, onClick = null) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<div><strong>${title}</strong><div class="muted" style="font-size:12px;">${subtitle}</div></div>`;
+  if (onClick) el.addEventListener("click", () => { onClick(); el.remove(); });
+  els.toastStack.appendChild(el);
+  setTimeout(() => { el.remove(); }, 5000);
+}
+
+function hideContextMenu() {
+  els.userContextMenu.classList.add("hidden");
+  state.ctxTarget = null;
+  state.ctxFromDm = false;
+}
+
+function openUserContextMenu(x, y, user, fromDm = false) {
+  const full = resolveUser(user.id, user);
+  state.ctxTarget = full;
+  state.ctxFromDm = fromDm;
+  const isFriend = state.friends.some((f) => f.id === full.id);
+  els.ctxRemoveFriendBtn.classList.toggle("hidden", !isFriend);
+  els.ctxCloseDmBtn.classList.toggle("hidden", !fromDm);
+
+  els.userContextMenu.classList.remove("hidden");
+  const mw = 196, mh = 180;
+  const left = Math.min(Math.max(8, x), window.innerWidth - mw - 8);
+  const top = Math.min(Math.max(8, y), window.innerHeight - mh - 8);
+  els.userContextMenu.style.left = `${left}px`;
+  els.userContextMenu.style.top = `${top}px`;
+}
+
+function updatePendingBadges() {
+  const count = state.incomingRequests.length;
+  els.sidebarPendingBadge.textContent = count;
+  els.sidebarPendingBadge.classList.toggle("hidden", count === 0);
+  els.tabPendingBadge.textContent = count;
+  els.tabPendingBadge.classList.toggle("hidden", count === 0);
+}
+
+async function acceptFriendRequest(reqUser) {
+  if (!db || !fbFns || !reqUser?.id) return;
+  const target = resolveUser(reqUser.id, reqUser);
+  const me = {
+    id: state.profile.id,
+    username: state.profile.username,
+    display_name: state.profile.display_name || state.profile.username,
+    avatar_color: state.profile.avatar_color || "#5865f2",
+    avatar_url: state.profile.avatar_url || null,
+    presence: state.profile.presence || "online",
+    custom_status: state.profile.custom_status || "",
+  };
+  await fbFns.setDoc(fbFns.doc(db, "friendships", state.profile.id, "list", target.id), target);
+  await fbFns.setDoc(fbFns.doc(db, "friendships", target.id, "list", state.profile.id), me);
+  try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "incoming", target.id)); } catch {}
+  try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", target.id, "outgoing", state.profile.id)); } catch {}
+  showToast(
+    state.lang === "ar" ? "تم قبول الطلب" : "Friend Added",
+    state.lang === "ar" ? `أصبحتما أصدقاء مع @${target.username}` : `You are now friends with @${target.username}!`
+  );
+}
+
+async function declineOrCancelRequest(peerId, direction) {
+  if (!db || !fbFns || !peerId) return;
+  if (direction === "incoming") {
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "incoming", peerId)); } catch {}
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", peerId, "outgoing", state.profile.id)); } catch {}
+  } else {
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", state.profile.id, "outgoing", peerId)); } catch {}
+    try { await fbFns.deleteDoc(fbFns.doc(db, "friendRequests", peerId, "incoming", state.profile.id)); } catch {}
+  }
+}
+
+async function removeFriend(peerId) {
+  if (!db || !fbFns || !peerId) return;
+  try { await fbFns.deleteDoc(fbFns.doc(db, "friendships", state.profile.id, "list", peerId)); } catch {}
+  try { await fbFns.deleteDoc(fbFns.doc(db, "friendships", peerId, "list", state.profile.id)); } catch {}
+  showToast(
+    state.lang === "ar" ? "تمت إزالة الصديق" : "Friend Removed",
+    state.lang === "ar" ? "تم حذف الصديق من القائمة." : "Removed from your friends list."
+  );
+}
+
 /* ---------- Rendering ---------- */
 function renderAll() {
   renderSelf();
@@ -607,6 +715,7 @@ function renderSidebar() {
       label.textContent = d.display_name || d.username;
       btn.append(wrap, label);
       btn.addEventListener("click", () => openDm(d));
+      btn.addEventListener("contextmenu", (e) => { e.preventDefault(); openUserContextMenu(e.clientX, e.clientY, d, true); });
 
       const closeBtn = document.createElement("button");
       closeBtn.className = "dm-close-btn";
@@ -768,6 +877,7 @@ function renderMain() {
 }
 
 function renderFriendsMain() {
+  updatePendingBadges();
   document.querySelectorAll(".ftab").forEach((b) => {
     b.classList.toggle("active", b.dataset.ftab === state.friendsTab);
   });
@@ -777,28 +887,96 @@ function renderFriendsMain() {
   if (isAdd) return;
 
   const q = (els.friendsSearchInput.value || "").trim().toLowerCase();
-  const enriched = state.friends.map((f) => resolveUser(f.id, f));
-  let list = [];
-  if (state.friendsTab === "online") {
-    list = enriched.filter((f) => (f.presence || "online") !== "offline");
-  } else if (state.friendsTab === "all") {
-    list = enriched;
-  } else {
-    list = [];
+  els.friendsList.innerHTML = "";
+
+  if (state.friendsTab === "pending") {
+    const incoming = state.incomingRequests
+      .map((r) => ({ ...resolveUser(r.id, r), _dir: "incoming" }))
+      .filter((r) => !q || (r.display_name || "").toLowerCase().includes(q) || (r.username || "").toLowerCase().includes(q));
+    const outgoing = state.outgoingRequests
+      .map((r) => ({ ...resolveUser(r.id, r), _dir: "outgoing" }))
+      .filter((r) => !q || (r.display_name || "").toLowerCase().includes(q) || (r.username || "").toLowerCase().includes(q));
+    const allPending = [...incoming, ...outgoing];
+    els.friendsCountLabel.textContent = `PENDING — ${allPending.length}`;
+
+    if (!allPending.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.style.padding = "22px 6px";
+      empty.textContent = t("no_pending");
+      els.friendsList.appendChild(empty);
+      return;
+    }
+
+    allPending.forEach((req) => {
+      const row = document.createElement("div");
+      row.className = "friend-row";
+      row.addEventListener("click", () => openProfileCard(req));
+
+      const meta = document.createElement("div");
+      meta.className = "friend-meta";
+      const wrap = document.createElement("div");
+      wrap.className = "avatar-wrap";
+      const av = document.createElement("div");
+      av.className = "avatar md";
+      paintAvatar(av, req.display_name || req.username, req.avatar_color, req.avatar_url);
+      wrap.append(av);
+      const info = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "friend-name";
+      name.textContent = `${req.display_name || req.username} `;
+      const handle = document.createElement("span");
+      handle.className = "muted";
+      handle.style.fontSize = "12px";
+      handle.textContent = `@${req.username}`;
+      name.appendChild(handle);
+      const status = document.createElement("div");
+      status.className = "friend-status";
+      status.textContent = req._dir === "incoming"
+        ? (state.lang === "ar" ? "طلب صداقة وارد" : "Incoming Friend Request")
+        : (state.lang === "ar" ? "طلب صداقة مُرسل" : "Outgoing Friend Request");
+      info.append(name, status);
+      meta.append(wrap, info);
+
+      const actions = document.createElement("div");
+      actions.className = "friend-actions";
+      if (req._dir === "incoming") {
+        const okBtn = document.createElement("button");
+        okBtn.className = "circle-action-btn accept";
+        okBtn.title = state.lang === "ar" ? "قبول" : "Accept";
+        okBtn.innerHTML = SVG_CHECK;
+        okBtn.addEventListener("click", (e) => { e.stopPropagation(); acceptFriendRequest(req); });
+        actions.appendChild(okBtn);
+      }
+      const xBtn = document.createElement("button");
+      xBtn.className = "circle-action-btn decline";
+      xBtn.title = req._dir === "incoming" ? (state.lang === "ar" ? "رفض" : "Ignore") : (state.lang === "ar" ? "إلغاء الطلب" : "Cancel Request");
+      xBtn.innerHTML = SVG_X;
+      xBtn.addEventListener("click", (e) => { e.stopPropagation(); declineOrCancelRequest(req.id, req._dir); });
+      actions.appendChild(xBtn);
+
+      row.append(meta, actions);
+      els.friendsList.appendChild(row);
+    });
+    return;
   }
+
+  const enriched = state.friends.map((f) => resolveUser(f.id, f));
+  let list = state.friendsTab === "online"
+    ? enriched.filter((f) => (f.presence || "online") !== "offline")
+    : enriched;
   if (q) {
     list = list.filter((f) => (f.display_name || "").toLowerCase().includes(q) || (f.username || "").toLowerCase().includes(q));
   }
 
-  const labelKey = state.friendsTab === "online" ? "ONLINE" : state.friendsTab === "all" ? "ALL FRIENDS" : "PENDING";
+  const labelKey = state.friendsTab === "online" ? "ONLINE" : "ALL FRIENDS";
   els.friendsCountLabel.textContent = `${labelKey} — ${list.length}`;
-  els.friendsList.innerHTML = "";
 
   if (!list.length) {
     const empty = document.createElement("p");
     empty.className = "muted";
     empty.style.padding = "22px 6px";
-    empty.textContent = state.friendsTab === "online" ? t("no_online") : state.friendsTab === "pending" ? t("no_pending") : t("no_friends");
+    empty.textContent = state.friendsTab === "online" ? t("no_online") : t("no_friends");
     els.friendsList.appendChild(empty);
     return;
   }
@@ -806,7 +984,13 @@ function renderFriendsMain() {
   list.forEach((f) => {
     const row = document.createElement("div");
     row.className = "friend-row";
-    row.addEventListener("click", () => openProfileCard(f));
+    // Left-click goes straight to DMs!
+    row.addEventListener("click", () => openDm(f));
+    // Right-click opens Discord-style context menu!
+    row.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openUserContextMenu(e.clientX, e.clientY, f, false);
+    });
 
     const meta = document.createElement("div");
     meta.className = "friend-meta";
@@ -837,9 +1021,13 @@ function renderFriendsMain() {
     msgBtn.addEventListener("click", (e) => { e.stopPropagation(); openDm(f); });
     const moreBtn = document.createElement("button");
     moreBtn.className = "circle-action-btn";
-    moreBtn.title = "Profile";
+    moreBtn.title = "More";
     moreBtn.innerHTML = SVG_MORE;
-    moreBtn.addEventListener("click", (e) => { e.stopPropagation(); openProfileCard(f); });
+    moreBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const rect = moreBtn.getBoundingClientRect();
+      openUserContextMenu(rect.right - 190, rect.bottom + 6, f, false);
+    });
     actions.append(msgBtn, moreBtn);
 
     row.append(meta, actions);
@@ -1282,6 +1470,31 @@ async function loadCloudData() {
     renderRightPanel();
   });
 
+  fbFns.onSnapshot(fbFns.collection(db, "friendRequests", state.profile.id, "incoming"), (snap) => {
+    const next = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (state.requestsInitialized) {
+      next.forEach((req) => {
+        if (!state.seenIncomingIds.has(req.id)) {
+          showToast(
+            state.lang === "ar" ? "طلب صداقة جديد!" : "New Friend Request!",
+            state.lang === "ar" ? `@${req.username} أرسل لك طلب صداقة — اضغط للعرض` : `@${req.username} sent you a friend request — click to view`,
+            () => { state.mode = "friends"; state.friendsTab = "pending"; renderAll(); }
+          );
+        }
+      });
+    }
+    state.incomingRequests = next;
+    state.seenIncomingIds = new Set(next.map((r) => r.id));
+    state.requestsInitialized = true;
+    updatePendingBadges();
+    if (state.mode === "friends") renderFriendsMain();
+  });
+
+  fbFns.onSnapshot(fbFns.collection(db, "friendRequests", state.profile.id, "outgoing"), (snap) => {
+    state.outgoingRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (state.mode === "friends" && state.friendsTab === "pending") renderFriendsMain();
+  });
+
   fbFns.onSnapshot(fbFns.collection(db, "dmThreads", state.profile.id, "list"), (snap) => {
     state.dmThreads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     state.dmThreads.sort((a, b) => (b.last_message_at || 0) - (a.last_message_at || 0));
@@ -1487,10 +1700,37 @@ els.addFriendForm.addEventListener("submit", async (e) => {
     }
     const fdoc = snap.docs[0];
     const fdata = { id: fdoc.id, ...fdoc.data() };
-    await fbFns.setDoc(fbFns.doc(db, "friendships", state.profile.id, "list", fdoc.id), fdata);
-    await fbFns.setDoc(fbFns.doc(db, "friendships", fdoc.id, "list", state.profile.id), state.profile);
-    await upsertDmThread(fdata);
-    els.addFriendFeedback.textContent = `Added ${fdata.display_name || fdata.username}!`;
+    if (state.friends.some((f) => f.id === fdata.id)) {
+      els.addFriendFeedback.className = "feedback err";
+      els.addFriendFeedback.textContent = state.lang === "ar" ? `أنتما أصدقاء بالفعل مع @${target}!` : `You are already friends with @${target}!`;
+      return;
+    }
+    // If they already sent us a request, accept it automatically!
+    if (state.incomingRequests.some((r) => r.id === fdata.id)) {
+      await acceptFriendRequest(fdata);
+      els.addFriendFeedback.textContent = state.lang === "ar" ? `تم قبول طلب @${target} — أصبحتما أصدقاء!` : `Accepted @${target}'s request — you are now friends!`;
+      els.friendTargetInput.value = "";
+      return;
+    }
+    if (state.outgoingRequests.some((r) => r.id === fdata.id)) {
+      els.addFriendFeedback.textContent = state.lang === "ar" ? `أرسلت طلباً بالفعل إلى @${target}.` : `Friend request already sent to @${target}.`;
+      return;
+    }
+    const me = {
+      id: state.profile.id,
+      username: state.profile.username,
+      display_name: state.profile.display_name || state.profile.username,
+      avatar_color: state.profile.avatar_color || "#5865f2",
+      avatar_url: state.profile.avatar_url || null,
+      presence: state.profile.presence || "online",
+      custom_status: state.profile.custom_status || "",
+      created_at: Date.now(),
+    };
+    await fbFns.setDoc(fbFns.doc(db, "friendRequests", fdata.id, "incoming", state.profile.id), me);
+    await fbFns.setDoc(fbFns.doc(db, "friendRequests", state.profile.id, "outgoing", fdata.id), { ...fdata, created_at: Date.now() });
+    els.addFriendFeedback.textContent = state.lang === "ar"
+      ? `تم إرسال طلب صداقة إلى @${fdata.username}!`
+      : `Friend request sent to @${fdata.username}!`;
   }
   els.friendTargetInput.value = "";
 });
@@ -1657,6 +1897,33 @@ els.channelForm.addEventListener("submit", async (e) => {
     renderSidebar();
   }
   els.channelDialog.close();
+});
+
+
+/* Context menu handlers */
+document.addEventListener("click", (e) => {
+  if (!els.userContextMenu.contains(e.target)) hideContextMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideContextMenu();
+});
+els.userContextMenu.querySelectorAll(".ctx-item").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const target = state.ctxTarget;
+    const action = btn.dataset.ctx;
+    hideContextMenu();
+    if (!target) return;
+    if (action === "profile") openProfileCard(target);
+    else if (action === "message") openDm(target);
+    else if (action === "copy") {
+      try { await navigator.clipboard.writeText(target.username || ""); } catch {}
+      showToast(state.lang === "ar" ? "تم النسخ" : "Copied", `@${target.username}`);
+    } else if (action === "remove") {
+      await removeFriend(target.id);
+    } else if (action === "close_dm") {
+      await removeDmThread(target.id);
+    }
+  });
 });
 
 /* Boot */
