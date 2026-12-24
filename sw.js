@@ -1,5 +1,5 @@
-const CACHE_NAME = "ruzcord-pwa-v13";
-const ASSETS = ["./", "./index.html", "./styles.css?v=13", "./app.js?v=13", "./config.js", "./manifest.json"];
+const CACHE_NAME = "ruzcord-pwa-v14";
+const ASSETS = ["./", "./index.html", "./styles.css?v=14", "./app.js?v=14", "./config.js", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

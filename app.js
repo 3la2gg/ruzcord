@@ -4510,11 +4510,17 @@ els.userContextMenu.querySelectorAll(".ctx-item").forEach((btn) => {
 
 /* ---------- v13: Notification Sound & Desktop Notifications ---------- */
 const NOTIF_SOUND_KEY = "ruzcord_notif_sound";
+const NOTIF_VOL_KEY = "ruzcord_notif_volume";
 const DESKTOP_NOTIF_KEY = "ruzcord_desktop_notif";
 let audioCtxNotif = null;
 
 function isNotifSoundEnabled() {
   return localStorage.getItem(NOTIF_SOUND_KEY) !== "0";
+}
+function getNotifVolume() {
+  const v = Number(localStorage.getItem(NOTIF_VOL_KEY));
+  if (!Number.isFinite(v) || v <= 0) return 1.0;
+  return Math.min(1, Math.max(0.1, v / 100));
 }
 function isDesktopNotifEnabled() {
   return localStorage.getItem(DESKTOP_NOTIF_KEY) === "1";
@@ -4528,25 +4534,27 @@ function playNotificationSound(isMention = false) {
     if (!audioCtxNotif) audioCtxNotif = new AudioCtx();
     if (audioCtxNotif.state === "suspended") audioCtxNotif.resume().catch(() => {});
     const now = audioCtxNotif.currentTime;
-    const playTone = (freq, start, dur, gainVal) => {
+    const vol = getNotifVolume();
+    const playTone = (freq, start, dur, gainVal, type = "triangle") => {
       const osc = audioCtxNotif.createOscillator();
       const gain = audioCtxNotif.createGain();
-      osc.type = "sine";
+      osc.type = type;
       osc.frequency.setValueAtTime(freq, now + start);
       gain.gain.setValueAtTime(0.0001, now + start);
-      gain.gain.exponentialRampToValueAtTime(gainVal, now + start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(gainVal * vol, now + start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
       osc.connect(gain);
       gain.connect(audioCtxNotif.destination);
       osc.start(now + start);
-      osc.stop(now + start + dur + 0.02);
+      osc.stop(now + start + dur + 0.03);
     };
     if (isMention) {
-      playTone(660, 0, 0.14, 0.16);
-      playTone(880, 0.12, 0.18, 0.16);
+      playTone(698.46, 0, 0.16, 0.52, "triangle");
+      playTone(1046.5, 0.11, 0.22, 0.56, "triangle");
+      playTone(1046.5, 0.11, 0.22, 0.24, "sine");
     } else {
-      playTone(587.33, 0, 0.12, 0.12);
-      playTone(783.99, 0.1, 0.16, 0.11);
+      playTone(587.33, 0, 0.14, 0.45, "triangle");
+      playTone(880.0, 0.09, 0.20, 0.48, "triangle");
     }
   } catch {}
 }
@@ -4646,6 +4654,19 @@ if (els.notifSoundToggle) {
     if (els.notifSoundToggle.checked) playNotificationSound(false);
   });
 }
+const notifVolSlider = document.getElementById("notifVolumeSlider");
+const notifVolLabel = document.getElementById("notifVolumeLabel");
+const notifTestBtn = document.getElementById("notifTestBtn");
+if (notifVolSlider && notifVolLabel) {
+  const savedVol = Math.round(getNotifVolume() * 100);
+  notifVolSlider.value = String(savedVol);
+  notifVolLabel.textContent = `${savedVol}%`;
+  notifVolSlider.addEventListener("input", () => {
+    notifVolLabel.textContent = `${notifVolSlider.value}%`;
+    localStorage.setItem(NOTIF_VOL_KEY, notifVolSlider.value);
+  });
+}
+notifTestBtn?.addEventListener("click", () => playNotificationSound(true));
 if (els.desktopNotifToggle) {
   els.desktopNotifToggle.checked = isDesktopNotifEnabled();
   els.desktopNotifToggle.addEventListener("change", async () => {
@@ -4747,16 +4768,24 @@ els.gifSearchForm?.addEventListener("submit", async (e) => {
   const q = els.gifSearchInput?.value.trim();
   if (!q || !els.gifSearchGrid || !els.gifSearchStatus) return;
   els.gifSearchGrid.innerHTML = "";
-  const tenorKey = window.RUZCORD_TENOR_KEY || "";
+  const klipyKey = window.RUZCORD_KLIPY_KEY || "";
   const giphyKey = window.RUZCORD_GIPHY_KEY || "";
-  if (!tenorKey && !giphyKey) {
-    els.gifSearchStatus.textContent = "لتفعيل البحث المباشر، أضف مفتاح Tenor أو Giphy مجاني في config.js (RUZCORD_TENOR_KEY أو RUZCORD_GIPHY_KEY). حالياً استخدم تبويب رابط GIF أو رفع من الجهاز.";
+  const tenorKey = window.RUZCORD_TENOR_KEY || "";
+  if (!klipyKey && !giphyKey && !tenorKey) {
+    els.gifSearchStatus.textContent = "لتفعيل البحث المباشر، أضف مفتاح KLIPY أو GIPHY المجاني داخل config.js — أو استخدم تبويب رابط GIF أو رفع من الجهاز.";
     return;
   }
   els.gifSearchStatus.textContent = "جارٍ البحث...";
   try {
     let urls = [];
-    if (tenorKey) {
+    if (klipyKey) {
+      const r = await fetch(`https://api.klipy.com/v2/search?key=${encodeURIComponent(klipyKey)}&q=${encodeURIComponent(q)}&limit=12&media_filter=gif,tinygif`);
+      const data = await r.json();
+      urls = (data.results || []).map((it) => ({
+        preview: it.media_formats?.tinygif?.url || it.media_formats?.gif?.url,
+        full: it.media_formats?.gif?.url || it.media_formats?.tinygif?.url,
+      })).filter((x) => x.full);
+    } else if (tenorKey) {
       const r = await fetch(`https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(q)}&key=${encodeURIComponent(tenorKey)}&limit=12&media_filter=gif,tinygif`);
       const data = await r.json();
       urls = (data.results || []).map((it) => ({
@@ -4806,7 +4835,7 @@ if ("serviceWorker" in navigator) {
     ruzcordReloaded = true;
     window.location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=13").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register("sw.js?v=14").then((reg) => reg.update()).catch(() => {});
 }
 
 function positionProfileCard(isSelf) {
