@@ -277,6 +277,7 @@ button { cursor: pointer; }
 .presence-dot.idle { background: var(--yellow); }
 .presence-dot.dnd { background: var(--red); }
 .presence-dot.offline { background: var(--text-muted); }
+.presence-dot.invisible { background: transparent; box-shadow: inset 0 0 0 2.5px var(--text-muted); }
 
 /* ---------- Column 3: Main Area ---------- */
 .main-area { background: var(--bg-main); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
@@ -397,10 +398,11 @@ button { cursor: pointer; }
 .date-divider::before, .date-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
 .msg-row {
-  position: relative; display: flex; gap: 14px; padding: 3px 20px; margin-top: 12px;
+  position: relative; display: flex; gap: 14px; padding: 3px 20px; margin-top: 16px;
   transition: background 0.1s;
 }
-.msg-row.grouped { margin-top: 2px; }
+.msg-row.grouped { margin-top: 1px; }
+.msg-row + .msg-row.grouped .msg-body { padding-top: 0; }
 .msg-row:hover { background: rgba(255, 255, 255, 0.025); }
 .msg-gutter { width: 40px; flex-shrink: 0; display: flex; justify-content: center; }
 .msg-hover-time { font-size: 10px; color: var(--text-muted); opacity: 0; line-height: 22px; }
@@ -615,7 +617,7 @@ button { cursor: pointer; }
 
 /* Profile Popover (Discord-style card) */
 .profile-pop-dialog { width: min(340px, 92vw); background: transparent; border: none; box-shadow: none; overflow: visible; }
-.profile-pop-card { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 18px; overflow: hidden; position: relative; box-shadow: var(--shadow-lg); }
+.profile-pop-card { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 18px; overflow-x: hidden; overflow-y: auto; max-height: calc(100dvh - 24px); position: relative; box-shadow: var(--shadow-lg); }
 .pop-banner { height: 96px; background: linear-gradient(135deg, #7b88ff 0%, #5865f2 50%, #34377a 100%); }
 .pop-close { position: absolute; top: 8px; inset-inline-end: 8px; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 18px; cursor: pointer; z-index: 2; display: inline-flex; align-items: center; justify-content: center; }
 .pop-close:hover { background: rgba(0, 0, 0, 0.7); }
@@ -639,6 +641,7 @@ button { cursor: pointer; }
 .badge-presence-dot.idle { background: var(--yellow); }
 .badge-presence-dot.dnd { background: var(--red); }
 .badge-presence-dot.offline { background: var(--text-muted); }
+.badge-presence-dot.invisible { background: transparent; box-shadow: inset 0 0 0 2px var(--text-muted); }
 .pop-divider { height: 1px; background: var(--border); }
 .pop-section { background: var(--bg-input); border-radius: 12px; padding: 10px 12px; border: 1px solid var(--border); }
 .pop-label { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
@@ -649,6 +652,25 @@ button { cursor: pointer; }
 .pop-actions { display: flex; gap: 8px; }
 .pop-actions .btn { flex: 1; }
 .pop-copy-btn { flex: 0 0 42px !important; padding: 10px; }
+.pop-self-panel { display: flex; flex-direction: column; gap: 8px; }
+.pop-status-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pop-status-choice {
+  display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--bg-input); color: var(--text-sec);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: start;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.pop-status-choice:hover { background: var(--bg-hover); color: #fff; }
+.pop-status-choice.active { border-color: var(--accent); background: rgba(102, 117, 255, 0.16); color: #fff; }
+.pop-status-choice .badge-presence-dot { flex-shrink: 0; }
+.pop-menu-row {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 10px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--bg-input); color: var(--text-sec);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: start;
+  transition: background 0.12s, color 0.12s;
+}
+.pop-menu-row:hover { background: var(--bg-hover); color: #fff; }
+.pop-menu-row svg { flex-shrink: 0; opacity: 0.85; }
 
 /* Settings */
 .settings-shell { display: grid; grid-template-columns: 188px 1fr; min-height: 460px; max-height: 90dvh; overflow: hidden; }
@@ -963,7 +985,8 @@ button { cursor: pointer; }
   .messages-container { padding: 8px 0 14px; }
   .chat-welcome { padding: 16px 14px 12px; }
   .chat-welcome h2 { font-size: 22px; }
-  .msg-row { padding: 3px 12px; gap: 10px; margin-top: 10px; }
+  .msg-row { padding: 3px 12px; gap: 10px; margin-top: 14px; }
+  .msg-row.grouped { margin-top: 1px; }
   .msg-gutter { width: 34px; }
   .msg-actions { inset-inline-end: 8px; }
   .msg-attachments.multi .msg-image img,

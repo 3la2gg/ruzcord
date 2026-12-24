@@ -10,7 +10,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Ruzcord</title>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Auth Overlay (kept clean as requested) -->
@@ -142,7 +142,7 @@
         </div>
 
         <footer class="user-card-bar">
-          <button id="selfProfileBtn" class="self-profile-btn" type="button" title="Edit Profile">
+          <button id="selfProfileBtn" class="self-profile-btn" type="button" title="Profile" data-i18n-title="profile">
             <div class="avatar-wrap">
               <div id="selfAvatar" class="avatar sm">R</div>
               <span id="selfPresenceDot" class="presence-dot online"></span>
@@ -346,6 +346,14 @@
           <p id="popBio" class="pop-bio-text">—</p>
         </div>
         <div id="popMeta" class="pop-meta hidden"></div>
+        <div id="popSelfPanel" class="pop-self-panel hidden">
+          <span class="pop-label" data-i18n="status">Status</span>
+          <div id="popStatusChoices" class="pop-status-choices" role="group"></div>
+          <button type="button" id="popCopyIdBtn" class="pop-menu-row">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M7 13h10M7 17h6"/></svg>
+            <span data-i18n="copy_user_id">Copy User ID</span>
+          </button>
+        </div>
         <div class="pop-actions">
           <button id="popMessageBtn" type="button" class="btn primary" data-i18n="send_message">Message</button>
           <button id="popEditBtn" type="button" class="btn primary hidden" data-i18n="edit_profile">Edit Profile</button>
@@ -482,6 +490,7 @@
                 <option value="online">Online</option>
                 <option value="idle">Idle</option>
                 <option value="dnd">Do Not Disturb</option>
+                <option value="invisible" data-i18n="invisible">Invisible</option>
               </select>
             </label>
           </div>
@@ -577,6 +586,6 @@
   <div id="remoteAudioContainer" class="hidden"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>

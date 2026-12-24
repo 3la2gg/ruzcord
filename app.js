@@ -53,6 +53,10 @@ const I18N = {
     add: "Add",
     remove: "Remove",
     edit_profile: "Edit Profile",
+    profile: "Profile",
+    status: "Status",
+    invisible: "Invisible",
+    copy_user_id: "Copy User ID",
     badge_friend: "Friend",
     badge_self: "You",
     member_since: "Member Since",
@@ -153,6 +157,10 @@ const I18N = {
     add: "إضافة",
     remove: "إزالة",
     edit_profile: "تعديل الملف الشخصي",
+    profile: "الملف الشخصي",
+    status: "الحالة",
+    invisible: "مخفي",
+    copy_user_id: "نسخ معرّف المستخدم",
     badge_friend: "صديق",
     badge_self: "أنت",
     member_since: "عضو منذ",
@@ -244,8 +252,94 @@ function formatTime(ts) {
 function presenceLabel(p) {
   if (p === "dnd") return state.lang === "ar" ? "عدم الإزعاج" : "Do Not Disturb";
   if (p === "idle") return state.lang === "ar" ? "خامل" : "Idle";
+  if (p === "invisible") return state.lang === "ar" ? "مخفي" : "Invisible";
   if (p === "offline") return state.lang === "ar" ? "غير متصل" : "Offline";
   return state.lang === "ar" ? "متصل" : "Online";
+}
+
+/* ---------- Live presence (heartbeat + offline when the tab/app closes) ---------- */
+// While the app is open and visible we refresh users/{uid}.last_seen every 15s.
+// Other clients treat a user as offline when last_seen is missing, older than
+// 45s, or 0 (written on pagehide/beforeunload when the browser closes the tab).
+const PRESENCE_HEARTBEAT_MS = 15000;
+const PRESENCE_OFFLINE_AFTER_MS = 45000;
+let presenceTimer = null;
+
+function isPresenceConnected() {
+  return Boolean(db && fbFns && auth?.currentUser && state.profile?.id);
+}
+
+// Presence other people should see for a user document.
+function livePresence(user) {
+  if (!user) return "offline";
+  const chosen = user.presence || "online";
+  if (chosen === "invisible" || chosen === "offline") return "offline";
+  const seen = toMillis(user.last_seen);
+  if (!seen || Date.now() - seen > PRESENCE_OFFLINE_AFTER_MS) return "offline";
+  return chosen;
+}
+
+// Presence I see for myself (keeps "Invisible" visible to me).
+function ownPresence(user) {
+  return (user && user.presence) || "online";
+}
+
+async function writePresence(lastSeen) {
+  if (!isPresenceConnected()) return;
+  try {
+    await fbFns.setDoc(fbFns.doc(db, "users", state.profile.id), { last_seen: lastSeen }, { merge: true });
+  } catch {}
+}
+
+function stopPresence() {
+  if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+}
+
+function startPresence() {
+  stopPresence();
+  if (!isPresenceConnected()) return;
+  writePresence(Date.now());
+  presenceTimer = setInterval(() => {
+    if (document.visibilityState === "visible") writePresence(Date.now());
+  }, PRESENCE_HEARTBEAT_MS);
+}
+
+// Re-evaluates derived presence for everyone shown in the UI (also runs on a timer).
+let lastPresenceSignature = "";
+function refreshPresenceUI() {
+  if (!state.profile?.id) return;
+  const parts = [];
+  const add = (u) => {
+    if (!u || !u.id) return;
+    parts.push(`${u.id}:${u.id === state.profile.id ? ownPresence(u) : livePresence(u)}`);
+  };
+  add(state.profile);
+  state.friends.forEach(add);
+  state.members.forEach(add);
+  state.dmThreads.forEach(add);
+  if (state.popUser) add(state.popUser);
+  const sig = parts.join("|");
+  if (sig === lastPresenceSignature) return;
+  lastPresenceSignature = sig;
+  renderSelf();
+  if (state.mode === "friends") renderFriendsMain();
+  if (state.mode === "friends" || state.mode === "dm") renderSidebar();
+  renderRightPanel();
+  if (els.profileCardDialog?.open && state.popUser) openProfileCard(resolveUser(state.popUser.id, state.popUser));
+}
+
+function setPresenceChoice(value) {
+  const next = value || "online";
+  state.profile.presence = next;
+  renderSelf();
+  if (els.presenceInput) els.presenceInput.value = next;
+  if (state.popUser && state.popUser.id === state.profile.id) openProfileCard(state.profile);
+  if (isPresenceConnected()) {
+    // last_seen keeps us online; invisible is hidden by livePresence for others.
+    fbFns.setDoc(fbFns.doc(db, "users", state.profile.id), { presence: next, last_seen: Date.now() }, { merge: true }).catch(() => {});
+  }
+  const note = next === "invisible" ? ` — ${L("others see you as offline", "الآخرون يرونك غير متصل")}` : "";
+  showToast(L("Status updated", "تم تحديث الحالة"), presenceLabel(next) + note);
 }
 
 function t(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
@@ -455,6 +549,9 @@ const els = {
   popMessageBtn: document.getElementById("popMessageBtn"),
   popEditBtn: document.getElementById("popEditBtn"),
   popCopyBtn: document.getElementById("popCopyBtn"),
+  popSelfPanel: document.getElementById("popSelfPanel"),
+  popStatusChoices: document.getElementById("popStatusChoices"),
+  popCopyIdBtn: document.getElementById("popCopyIdBtn"),
 
   serverDialog: document.getElementById("serverDialog"),
   serverForm: document.getElementById("serverForm"),
@@ -653,9 +750,9 @@ function openProfileCard(user) {
   const full = resolveUser(user.id, user);
   const merged = { ...user, ...full };
   state.popUser = merged;
-  const presence = merged.presence || "online";
   const isSelf = merged.id === state.profile.id;
   const isFriend = state.friends.some((f) => f.id === merged.id);
+  const presence = isSelf ? ownPresence(merged) : livePresence(merged);
 
   els.popBanner.style.background = bannerStyleFor(merged);
   paintAvatar(els.popAvatar, merged.display_name || merged.username, merged.avatar_color, merged.avatar_url);
@@ -705,9 +802,29 @@ function openProfileCard(user) {
     els.popMeta.classList.add("hidden");
   }
 
+  els.popSelfPanel?.classList.toggle("hidden", !isSelf);
+  if (isSelf) renderPopStatusChoices();
   els.popMessageBtn.classList.toggle("hidden", isSelf);
   els.popEditBtn.classList.toggle("hidden", !isSelf);
   if (!els.profileCardDialog.open) els.profileCardDialog.showModal();
+}
+
+function renderPopStatusChoices() {
+  if (!els.popStatusChoices) return;
+  els.popStatusChoices.innerHTML = "";
+  ["online", "idle", "dnd", "invisible"].forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pop-status-choice" + (ownPresence(state.profile) === p ? " active" : "");
+    btn.dataset.status = p;
+    const dot = document.createElement("span");
+    dot.className = `badge-presence-dot ${p}`;
+    const label = document.createElement("span");
+    label.textContent = presenceLabel(p);
+    btn.append(dot, label);
+    btn.addEventListener("click", () => setPresenceChoice(p));
+    els.popStatusChoices.appendChild(btn);
+  });
 }
 
 function syncAudioIcons() {
@@ -931,9 +1048,9 @@ function renderAll() {
 
 function renderSelf() {
   paintAvatar(els.selfAvatar, state.profile.display_name || state.profile.username, state.profile.avatar_color, state.profile.avatar_url);
-  els.selfPresenceDot.className = `presence-dot ${state.profile.presence || "online"}`;
+  els.selfPresenceDot.className = `presence-dot ${ownPresence(state.profile)}`;
   els.selfName.textContent = state.profile.display_name || state.profile.username;
-  els.selfSub.textContent = state.profile.custom_status || presenceLabel(state.profile.presence || "online");
+  els.selfSub.textContent = state.profile.custom_status || presenceLabel(ownPresence(state.profile));
   els.myUsernameChip.textContent = `@${state.profile.username}`;
 }
 
@@ -1022,7 +1139,7 @@ function renderSidebar() {
       av.className = "avatar sm";
       paintAvatar(av, d.display_name || d.username, d.avatar_color, d.avatar_url);
       const dot = document.createElement("span");
-      dot.className = `presence-dot ${d.presence || "online"}`;
+      dot.className = `presence-dot ${livePresence(d)}`;
       wrap.append(av, dot);
       const label = document.createElement("span");
       label.className = "dm-label";
@@ -1311,7 +1428,7 @@ function renderFriendsMain() {
 
   const enriched = state.friends.map((f) => resolveUser(f.id, f));
   let list = state.friendsTab === "online"
-    ? enriched.filter((f) => (f.presence || "online") !== "offline")
+    ? enriched.filter((f) => livePresence(f) !== "offline")
     : enriched;
   if (q) {
     list = list.filter((f) => (f.display_name || "").toLowerCase().includes(q) || (f.username || "").toLowerCase().includes(q));
@@ -1348,7 +1465,7 @@ function renderFriendsMain() {
     av.className = "avatar md";
     paintAvatar(av, f.display_name || f.username, f.avatar_color, f.avatar_url);
     const dot = document.createElement("span");
-    dot.className = `presence-dot ${f.presence || "online"}`;
+    dot.className = `presence-dot ${livePresence(f)}`;
     wrap.append(av, dot);
     const info = document.createElement("div");
     const name = document.createElement("div");
@@ -1356,7 +1473,7 @@ function renderFriendsMain() {
     name.textContent = f.display_name || f.username;
     const status = document.createElement("div");
     status.className = "friend-status";
-    status.textContent = f.custom_status || presenceLabel(f.presence || "online");
+    status.textContent = f.custom_status || presenceLabel(livePresence(f));
     info.append(name, status);
     meta.append(wrap, info);
 
@@ -2155,7 +2272,10 @@ function renderMessages() {
       c.appendChild(div);
       prevMsg = null;
     }
-    const grouped = Boolean(prevMsg && prevMsg.author_id === m.author_id && (tMs - msgTime(prevMsg)) < 5 * 60 * 1000);
+    const sameAuthor = Boolean(prevMsg && prevMsg.author_id === m.author_id);
+    const closeInTime = (tMs - msgTime(prevMsg)) < 5 * 60 * 1000;
+    // Own consecutive messages stack tightly (Discord-style); other people's messages keep some air.
+    const grouped = m.author_id === state.profile.id && sameAuthor && closeInTime;
     const row = createMessageRow(m, { grouped });
     if (messageMentionsMe(m)) row.classList.add("mentions-me");
     c.appendChild(row);
@@ -2174,7 +2294,9 @@ function renderMessages() {
       prevMsg = null;
     }
     const failed = p._status === "failed";
-    const grouped = Boolean(prevMsg && prevMsg.author_id === p.author_id && (tMs - msgTime(prevMsg)) < 5 * 60 * 1000);
+    const sameAuthor = Boolean(prevMsg && prevMsg.author_id === p.author_id);
+    const closeInTime = (tMs - msgTime(prevMsg)) < 5 * 60 * 1000;
+    const grouped = p.author_id === state.profile.id && sameAuthor && closeInTime;
     const row = createMessageRow(p, {
       grouped: grouped && !failed,
       pending: p._status === "pending",
@@ -2341,7 +2463,7 @@ function renderRightPanel() {
         av.className = "avatar sm";
         paintAvatar(av, f.display_name || f.username, f.avatar_color, f.avatar_url);
         const dot = document.createElement("span");
-        dot.className = `presence-dot ${f.presence || "online"}`;
+        dot.className = `presence-dot ${livePresence(f)}`;
         wrap.append(av, dot);
         const info = document.createElement("div");
         const nm = document.createElement("div");
@@ -2396,7 +2518,7 @@ function renderRightPanel() {
     av.className = "avatar sm";
     paintAvatar(av, u.display_name || u.username, u.avatar_color, u.avatar_url);
     const dot = document.createElement("span");
-    dot.className = `presence-dot ${u.presence || "online"}`;
+    dot.className = `presence-dot ${livePresence(u)}`;
     wrap.append(av, dot);
     const meta = document.createElement("div");
     meta.className = "member-meta";
@@ -2943,12 +3065,21 @@ function subscribeMessages(channelId) {
 async function loadCloudData() {
   if (!db || !fbFns) return;
 
+  // Presence heartbeats update users docs every few seconds; only re-render when
+  // something we actually display changed (avoids pointless list churn).
+  let lastMembersSig = "";
   fbFns.onSnapshot(fbFns.collection(db, "users"), (snap) => {
     state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const sig = state.members.map((m) => {
+      const shownPresence = m.id === state.profile.id ? ownPresence(m) : livePresence(m);
+      return [m.id, m.display_name, m.username, m.avatar_color, m.avatar_url, m.custom_status, m.bio, m.banner_color, m.created_at, shownPresence].join("~");
+    }).join("|");
+    if (sig === lastMembersSig) return;
+    lastMembersSig = sig;
     renderRightPanel();
     if (state.mode === "friends") renderFriendsMain();
     if (state.mode === "dm" || state.mode === "friends") renderSidebar();
-  });
+  }, (err) => notifyRulesError(err));
 
   fbFns.onSnapshot(fbFns.collection(db, "friendships", state.profile.id, "list"), (snap) => {
     state.friends = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -3056,7 +3187,11 @@ async function initFirebaseIfConfigured() {
     els.accountStatusText.textContent = "Connected to Firebase Cloud (24/7 Free Tier).";
 
     authMod.onAuthStateChanged(auth, async (user) => {
-      if (!user) { els.authScreen.classList.remove("hidden"); return; }
+      if (!user) {
+        stopPresence();
+        els.authScreen.classList.remove("hidden");
+        return;
+      }
       els.authScreen.classList.add("hidden");
       const uref = fsMod.doc(db, "users", user.uid);
       const usnap = await fsMod.getDoc(uref);
@@ -3079,12 +3214,13 @@ async function initFirebaseIfConfigured() {
           id: user.uid, username: uniqueUser, display_name: user.displayName || uniqueUser,
           avatar_color: "#5865f2", banner_color: "#5865f2", avatar_url: user.photoURL || null,
           bio: "", custom_status: "", presence: "online", email: user.email || "",
-          created_at: Date.now(),
+          created_at: Date.now(), last_seen: Date.now(),
         };
         await fsMod.setDoc(uref, state.profile);
       }
       renderAll();
       await loadCloudData();
+      startPresence();
     });
   } catch (err) {
     console.error("Firebase init failed:", err);
@@ -3515,14 +3651,19 @@ els.authRegisterBtn.addEventListener("click", async () => {
     }
     await fbFns.setDoc(fbFns.doc(db, "users", cred.user.uid), {
       username: uname, display_name: rawInput || uname, avatar_color: "#5865f2", banner_color: "#5865f2", avatar_url: null,
-      bio: "", custom_status: "", presence: "online", email: cred.user.email || "", created_at: Date.now(),
+      bio: "", custom_status: "", presence: "online", email: cred.user.email || "", created_at: Date.now(), last_seen: Date.now(),
     });
   } catch (err) { els.authFeedback.textContent = authErrText(err); }
 });
 
 els.signOutBtn.addEventListener("click", async () => {
   if (state.joinedVoiceRoomId) await leaveVoiceRoom();
-  if (auth && fbFns) { els.settingsDialog.close(); await fbFns.signOut(auth); }
+  if (auth && fbFns) {
+    els.settingsDialog.close();
+    await writePresence(0);
+    stopPresence();
+    await fbFns.signOut(auth);
+  }
 });
 
 els.homeBtn.addEventListener("click", () => { state.mode = "friends"; closeDrawers(); renderAll(); });
@@ -3880,7 +4021,40 @@ function openSettings() {
   els.settingsDialog.showModal();
 }
 els.settingsBtn.addEventListener("click", openSettings);
-els.selfProfileBtn.addEventListener("click", openSettings);
+els.selfProfileBtn.addEventListener("click", () => openProfileCard(state.profile));
+
+els.popCopyIdBtn?.addEventListener("click", async () => {
+  const id = state.profile?.id || "";
+  if (!id) return;
+  try { await navigator.clipboard.writeText(id); } catch {}
+  showToast(L("Copied", "تم النسخ"), L("User ID copied", "تم نسخ معرّف المستخدم"));
+});
+
+/* Presence lifecycle: heartbeat while visible, offline when the tab/app closes. */
+document.addEventListener("visibilitychange", () => {
+  if (!isPresenceConnected()) return;
+  if (document.visibilityState === "visible") {
+    writePresence(Date.now());
+    refreshPresenceUI();
+  } else {
+    // One last heartbeat on hide; if the tab stays hidden/closed we time out to offline.
+    writePresence(Date.now());
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (!isPresenceConnected()) return;
+  stopPresence();
+  writePresence(0);
+});
+window.addEventListener("pageshow", () => {
+  if (isPresenceConnected() && !presenceTimer) startPresence();
+});
+window.addEventListener("online", () => {
+  if (isPresenceConnected()) writePresence(Date.now());
+});
+setInterval(() => {
+  if (document.visibilityState === "visible" && state.profile?.id) refreshPresenceUI();
+}, 10000);
 
 function updatePreview() {
   const dn = els.displayNameInput.value.trim() || els.usernameInput.value.trim() || "User";
@@ -3966,6 +4140,7 @@ els.settingsForm.addEventListener("submit", async (e) => {
   localStorage.setItem("ruzcord_web_profile", JSON.stringify(state.profile));
 
   if (db && fbFns && auth?.currentUser) {
+    state.profile.last_seen = Date.now();
     await fbFns.setDoc(fbFns.doc(db, "users", state.profile.id), state.profile, { merge: true });
     if (els.newPasswordInput.value.length >= 6) {
       try { await fbFns.updatePassword(auth.currentUser, els.newPasswordInput.value); }
@@ -4096,5 +4271,5 @@ if (!isFirebaseConfigured) {
 }
 initFirebaseIfConfigured();
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js?v=9").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register("sw.js?v=10").then((reg) => reg.update()).catch(() => {});
 }
