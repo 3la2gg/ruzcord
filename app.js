@@ -4,6 +4,11 @@ const SVG_MSG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentCo
 const SVG_CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 const SVG_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 const SVG_MORE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const SVG_CLOCK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>';
+const SVG_ALERT = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16.4" x2="12" y2="16.5"/></svg>';
+const SVG_REPLY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
+const SVG_SMILE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><line x1="9" y1="9.5" x2="9.01" y2="9.5"/><line x1="15" y1="9.5" x2="15.01" y2="9.5"/></svg>';
+const SVG_TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
 
 const I18N = {
   en: {
@@ -33,9 +38,34 @@ const I18N = {
     voice_stage_desc: "Live peer-to-peer voice inside your browser. Mute or leave anytime.",
     join_voice: "Join Voice",
     leave_voice: "Disconnect",
-    create_server: "Create a Server",
-    server_name: "Server Name",
-    server_icon: "Short Icon (1–2 letters)",
+    create_group: "Create a Group",
+    group_name: "Group Name",
+    group_icon: "Short Icon (1–2 letters)",
+    group_friends: "Add Friends",
+    group_friends_desc: "Pick friends to add to this group. Only friends can be added.",
+    group_no_friends: "You have no friends yet. Add friends first, then create a group with them.",
+    group_add_title: "Add Friends to Group",
+    group_add_desc: "Only your friends can join this group.",
+    group_add_empty: "All your friends are already in this group.",
+    leave_group: "Leave Group",
+    delete_group: "Delete Group",
+    close: "Close",
+    add: "Add",
+    remove: "Remove",
+    edit_profile: "Edit Profile",
+    badge_friend: "Friend",
+    badge_self: "You",
+    member_since: "Member Since",
+    no_bio: "No bio yet.",
+    banner_color: "Banner Color",
+    reply: "Reply",
+    replying_to: "Replying to",
+    retry: "Retry",
+    delete: "Delete",
+    sending: "Sending...",
+    not_sent: "Not sent",
+    add_reaction: "Add Reaction",
+    search_emojis: "Search emoji",
     create_channel: "Create Channel",
     channel_name: "Channel Name",
     channel_type: "Channel Type",
@@ -108,9 +138,34 @@ const I18N = {
     voice_stage_desc: "صوت مباشر بين المتصفحات. تقدر تكتم المايك أو تخرج أي وقت.",
     join_voice: "دخول الفويس",
     leave_voice: "خروج",
-    create_server: "إنشاء سيرفر",
-    server_name: "اسم السيرفر",
-    server_icon: "أيقونة قصيرة (حرف أو حرفين)",
+    create_group: "إنشاء مجموعة",
+    group_name: "اسم المجموعة",
+    group_icon: "أيقونة قصيرة (حرف أو حرفين)",
+    group_friends: "إضافة أصدقاء",
+    group_friends_desc: "اختر أصدقاءك لإضافتهم إلى هذه المجموعة. لا يمكن إضافة إلا الأصدقاء.",
+    group_no_friends: "ليس لديك أصدقاء بعد. أضف أصدقاء أولاً ثم أنشئ مجموعة معهم.",
+    group_add_title: "إضافة أصدقاء إلى المجموعة",
+    group_add_desc: "لا يمكن أن ينضم للمجموعة إلا أصدقاؤك.",
+    group_add_empty: "كل أصدقائك موجودون في هذه المجموعة بالفعل.",
+    leave_group: "مغادرة المجموعة",
+    delete_group: "حذف المجموعة",
+    close: "إغلاق",
+    add: "إضافة",
+    remove: "إزالة",
+    edit_profile: "تعديل الملف الشخصي",
+    badge_friend: "صديق",
+    badge_self: "أنت",
+    member_since: "عضو منذ",
+    no_bio: "لا توجد نبذة بعد.",
+    banner_color: "لون الغلاف",
+    reply: "رد",
+    replying_to: "رداً على",
+    retry: "إعادة المحاولة",
+    delete: "حذف",
+    sending: "جارٍ الإرسال...",
+    not_sent: "لم تُرسل",
+    add_reaction: "إضافة تفاعل",
+    search_emojis: "ابحث عن إيموجي",
     create_channel: "إنشاء روم",
     channel_name: "اسم الروم",
     channel_type: "نوع الروم",
@@ -194,6 +249,7 @@ function presenceLabel(p) {
 }
 
 function t(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
+function L(en, ar) { return state.lang === "ar" ? ar : en; }
 
 function authErrText(err) {
   const code = err?.code || "";
@@ -232,13 +288,14 @@ function notifyRulesError(err) {
 /* ---------- State ---------- */
 const state = {
   lang: localStorage.getItem("ruzcord_lang") === "ar" ? "ar" : "en",
-  mode: "friends", // "friends" | "dm" | "server"
+  mode: "friends", // "friends" | "dm" | "group"
   friendsTab: "online", // "online" | "all" | "pending" | "add"
   profile: {
     id: "local-user",
     username: "user",
     display_name: "User",
     avatar_color: "#5865f2",
+    banner_color: "#5865f2",
     avatar_url: null,
     bio: "",
     custom_status: "",
@@ -246,8 +303,8 @@ const state = {
     email: "",
     require_friend_to_dm: false,
   },
-  servers: [],
-  activeServerId: null,
+  groups: [],
+  activeGroupId: null,
   activeChannelId: null,
   activeChannelKind: "text",
   activeDmUser: null,
@@ -272,9 +329,15 @@ const state = {
   popUser: null,
   pendingFiles: [],
   uploading: false,
+  pendingMessages: [],   // optimistic outgoing messages (pending / sent / failed)
+  replyTarget: null,
+  scrollToBottomOnNextRender: false,
 };
 
 let db = null, auth = null, fbFns = null, fbStorage = null;
+// Set when Firebase Storage is unavailable (e.g. Spark plan / bucket not created)
+// so later uploads go straight to the Firestore-chunk fallback without retrying.
+let storageUnavailable = false;
 let unsubMessages = null, unsubVoiceRoom = null, unsubVoiceSignals = null;
 let localStream = null;
 const peerConnections = {};
@@ -387,13 +450,37 @@ const els = {
   popUsername: document.getElementById("popUsername"),
   popStatus: document.getElementById("popStatus"),
   popBio: document.getElementById("popBio"),
+  popBadges: document.getElementById("popBadges"),
+  popMeta: document.getElementById("popMeta"),
   popMessageBtn: document.getElementById("popMessageBtn"),
+  popEditBtn: document.getElementById("popEditBtn"),
+  popCopyBtn: document.getElementById("popCopyBtn"),
 
   serverDialog: document.getElementById("serverDialog"),
   serverForm: document.getElementById("serverForm"),
+  groupFriendsHint: document.getElementById("groupFriendsHint"),
+  groupFriendPicker: document.getElementById("groupFriendPicker"),
+  groupAddFriendsDialog: document.getElementById("groupAddFriendsDialog"),
+  groupAddFriendsList: document.getElementById("groupAddFriendsList"),
+  groupAddFriendsBtn: document.getElementById("groupAddFriendsBtn"),
+  groupDangerZone: document.getElementById("groupDangerZone"),
+  leaveGroupBtn: document.getElementById("leaveGroupBtn"),
+  deleteGroupBtn: document.getElementById("deleteGroupBtn"),
   channelDialog: document.getElementById("channelDialog"),
   channelForm: document.getElementById("channelForm"),
   newChannelKind: document.getElementById("newChannelKind"),
+
+  replyPreview: document.getElementById("replyPreview"),
+  replyPreviewName: document.getElementById("replyPreviewName"),
+  replyPreviewText: document.getElementById("replyPreviewText"),
+  replyCancelBtn: document.getElementById("replyCancelBtn"),
+  mentionPopup: document.getElementById("mentionPopup"),
+  emojiPicker: document.getElementById("emojiPicker"),
+  emojiSearch: document.getElementById("emojiSearch"),
+  emojiTabs: document.getElementById("emojiTabs"),
+  emojiGrid: document.getElementById("emojiGrid"),
+  bannerColorInput: document.getElementById("bannerColorInput"),
+  bannerColorHex: document.getElementById("bannerColorHex"),
 
   settingsDialog: document.getElementById("settingsDialog"),
   settingsForm: document.getElementById("settingsForm"),
@@ -492,6 +579,48 @@ function applyLanguage() {
     const key = el.dataset.i18nPlaceholder;
     if (I18N[state.lang][key]) el.placeholder = I18N[state.lang][key];
   });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    const key = el.dataset.i18nTitle;
+    if (I18N[state.lang][key]) el.title = I18N[state.lang][key];
+  });
+}
+
+function shadeHex(hex, amt) {
+  let h = String(hex || "#5865f2").replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  if (!/^[0-9a-f]{6}$/i.test(h)) h = "5865f2";
+  const num = parseInt(h, 16);
+  const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+  const f = (v) => Math.max(0, Math.min(255, Math.round(v + (amt / 100) * 255)));
+  return "#" + [f(r), f(g), f(b)].map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+
+function bannerStyleFor(user) {
+  const base = (user && (user.banner_color || user.avatar_color)) || "#5865f2";
+  return `linear-gradient(135deg, ${shadeHex(base, 18)} 0%, ${base} 46%, ${shadeHex(base, -42)} 100%)`;
+}
+
+// Normalises Firestore Timestamps, millisecond numbers and ISO strings to ms.
+function toMillis(ts) {
+  if (ts === null || ts === undefined) return 0;
+  if (typeof ts === "number") return ts;
+  if (typeof ts.toMillis === "function") { try { return ts.toMillis(); } catch { return 0; } }
+  if (typeof ts.seconds === "number") return ts.seconds * 1000 + Math.floor((ts.nanoseconds || 0) / 1e6);
+  const parsed = Date.parse(ts);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function msgTime(m) { return m ? toMillis(m.created_at) : 0; }
+
+function findUserByUsername(handle) {
+  const uname = cleanUsername(handle);
+  if (!uname) return null;
+  if (cleanUsername(state.profile.username) === uname) return state.profile;
+  const fromMembers = state.members.find((u) => cleanUsername(u.username) === uname);
+  if (fromMembers) return resolveUser(fromMembers.id, fromMembers);
+  const fromFriends = state.friends.find((u) => cleanUsername(u.username) === uname);
+  if (fromFriends) return resolveUser(fromFriends.id, fromFriends);
+  return null;
 }
 
 function paintAvatar(el, name, color, url) {
@@ -522,16 +651,63 @@ function resolveUser(id, fallback = null) {
 function openProfileCard(user) {
   if (!user) return;
   const full = resolveUser(user.id, user);
-  state.popUser = full;
-  els.popBanner.style.backgroundColor = full.avatar_color || "#5865f2";
-  paintAvatar(els.popAvatar, full.display_name || full.username, full.avatar_color, full.avatar_url);
-  els.popPresenceDot.className = `presence-dot lg ${full.presence || "online"}`;
-  els.popDisplayName.textContent = full.display_name || full.username || "User";
-  els.popUsername.textContent = `@${full.username || "user"}`;
-  els.popStatus.textContent = full.custom_status || presenceLabel(full.presence || "online");
-  els.popBio.textContent = full.bio || "—";
-  els.popMessageBtn.classList.toggle("hidden", full.id === state.profile.id);
-  els.profileCardDialog.showModal();
+  const merged = { ...user, ...full };
+  state.popUser = merged;
+  const presence = merged.presence || "online";
+  const isSelf = merged.id === state.profile.id;
+  const isFriend = state.friends.some((f) => f.id === merged.id);
+
+  els.popBanner.style.background = bannerStyleFor(merged);
+  paintAvatar(els.popAvatar, merged.display_name || merged.username, merged.avatar_color, merged.avatar_url);
+  els.popPresenceDot.className = `presence-dot lg ${presence}`;
+  els.popDisplayName.textContent = merged.display_name || merged.username || "User";
+  els.popUsername.textContent = `@${merged.username || "user"}`;
+  els.popStatus.textContent = merged.custom_status || "";
+
+  // Discord-style badges row
+  els.popBadges.innerHTML = "";
+  const presenceBadge = document.createElement("span");
+  presenceBadge.className = "pop-badge presence-badge";
+  const pDot = document.createElement("span");
+  pDot.className = `badge-presence-dot ${presence}`;
+  presenceBadge.append(pDot, document.createTextNode(presenceLabel(presence)));
+  els.popBadges.appendChild(presenceBadge);
+  const addBadge = (label, cls) => {
+    const b = document.createElement("span");
+    b.className = "pop-badge " + (cls || "");
+    b.textContent = label;
+    els.popBadges.appendChild(b);
+  };
+  if (isFriend) addBadge(t("badge_friend"), "friend");
+  if (isSelf) addBadge(t("badge_self"), "self");
+  if (state.groups.some((g) => g.owner_id === merged.id)) addBadge(L("Group Owner", "مالك مجموعة"), "owner");
+
+  els.popBio.textContent = merged.bio || t("no_bio");
+  els.popBio.classList.toggle("is-empty", !merged.bio);
+
+  // Member since (shown when the account has a created_at timestamp)
+  els.popMeta.innerHTML = "";
+  const createdMs = toMillis(merged.created_at);
+  if (createdMs) {
+    const d = new Date(createdMs);
+    if (!Number.isNaN(d.getTime())) {
+      const label = document.createElement("span");
+      label.className = "pop-meta-label";
+      label.textContent = t("member_since");
+      const val = document.createElement("strong");
+      val.textContent = d.toLocaleDateString(state.lang === "ar" ? "ar" : "en-US", { month: "short", day: "numeric", year: "numeric" });
+      els.popMeta.append(label, val);
+      els.popMeta.classList.remove("hidden");
+    } else {
+      els.popMeta.classList.add("hidden");
+    }
+  } else {
+    els.popMeta.classList.add("hidden");
+  }
+
+  els.popMessageBtn.classList.toggle("hidden", isSelf);
+  els.popEditBtn.classList.toggle("hidden", !isSelf);
+  if (!els.profileCardDialog.open) els.profileCardDialog.showModal();
 }
 
 function syncAudioIcons() {
@@ -609,6 +785,7 @@ async function openDm(user) {
   state.activeDmUser = full;
   state.activeChannelId = dmChannelIdFor(state.profile.id, full.id);
   state.activeChannelKind = "text";
+  onChannelChanged();
   closeDrawers();
   subscribeMessages(state.activeChannelId);
   renderAll();
@@ -745,7 +922,7 @@ async function removeFriend(peerId) {
 /* ---------- Rendering ---------- */
 function renderAll() {
   renderSelf();
-  renderServers();
+  renderGroups();
   renderSidebar();
   renderMain();
   renderRightPanel();
@@ -760,37 +937,54 @@ function renderSelf() {
   els.myUsernameChip.textContent = `@${state.profile.username}`;
 }
 
-function renderServers() {
+function renderGroups() {
   const isHome = state.mode === "friends" || state.mode === "dm";
   els.homeRailItem.classList.toggle("active", isHome);
   els.homeBtn.classList.toggle("active", isHome);
   els.serversList.innerHTML = "";
-  state.servers.forEach((srv) => {
-    const active = state.mode === "server" && state.activeServerId === srv.id;
+  state.groups.forEach((grp) => {
+    const active = state.mode === "group" && state.activeGroupId === grp.id;
     const item = document.createElement("div");
     item.className = "rail-item" + (active ? " active" : "");
     const pill = document.createElement("span");
     pill.className = "rail-pill";
     const btn = document.createElement("button");
     btn.className = "server-btn" + (active ? " active" : "");
-    btn.title = srv.name;
-    btn.textContent = (srv.icon || srv.name.charAt(0) || "S").slice(0, 2).toUpperCase();
-    btn.addEventListener("click", () => {
-      state.mode = "server";
-      state.activeServerId = srv.id;
-      const firstCh = srv.channels?.[0];
-      if (firstCh) {
-        state.activeChannelId = firstCh.id;
-        state.activeChannelKind = firstCh.kind || "text";
-        if (firstCh.kind === "voice") subscribeVoiceRoomParticipants(voiceRoomIdFor(srv.id, firstCh.id));
-        else subscribeMessages(firstCh.id);
-      }
-      closeDrawers();
-      renderAll();
-    });
+    btn.title = grp.name;
+    btn.dataset.groupId = grp.id;
+    btn.dataset.groupName = grp.name;
+    btn.textContent = (grp.icon || grp.name.charAt(0) || "G").slice(0, 2).toUpperCase();
+    btn.addEventListener("click", () => enterGroup(grp.id));
     item.append(pill, btn);
     els.serversList.appendChild(item);
   });
+}
+
+function enterGroup(groupId) {
+  const grp = state.groups.find((g) => g.id === groupId);
+  if (!grp) { state.mode = "friends"; renderAll(); return; }
+  state.mode = "group";
+  state.activeGroupId = grp.id;
+  state.activeDmUser = null;
+  onChannelChanged();
+  const first = (grp.channels || [])[0];
+  if (first) {
+    state.activeChannelId = first.id;
+    state.activeChannelKind = first.kind || "text";
+    if (first.kind === "voice") {
+      state.messages = [];
+      subscribeVoiceRoomParticipants(voiceRoomIdFor(grp.id, first.id));
+    } else {
+      subscribeMessages(first.id);
+    }
+  } else {
+    state.activeChannelId = null;
+    state.activeChannelKind = "text";
+    state.messages = [];
+    if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+  }
+  closeDrawers();
+  renderAll();
 }
 
 function renderSidebar() {
@@ -849,13 +1043,17 @@ function renderSidebar() {
     return;
   }
 
-  const srv = state.servers.find((s) => s.id === state.activeServerId);
-  els.sidebarTitle.textContent = srv ? srv.name : "Ruzcord";
+  const grp = state.groups.find((g) => g.id === state.activeGroupId);
+  const canManage = Boolean(grp && grp.owner_id === state.profile.id);
+  els.sidebarMenuBtn.classList.toggle("hidden", !canManage);
+  els.addTextChannelBtn.classList.toggle("hidden", !canManage);
+  els.addVoiceChannelBtn.classList.toggle("hidden", !canManage);
+  els.sidebarTitle.textContent = grp ? grp.name : "Group";
   els.textChannelsList.innerHTML = "";
   els.voiceChannelsList.innerHTML = "";
-  (srv?.channels || []).forEach((ch) => {
+  (grp?.channels || []).forEach((ch) => {
     const isVoice = ch.kind === "voice";
-    const roomId = isVoice ? voiceRoomIdFor(srv.id, ch.id) : null;
+    const roomId = isVoice ? voiceRoomIdFor(grp.id, ch.id) : null;
     const active = state.activeChannelId === ch.id;
     const row = document.createElement("div");
     row.className = "channel-row";
@@ -871,11 +1069,13 @@ function renderSidebar() {
     btn.append(ic, lb);
 
     btn.addEventListener("click", () => {
+      onChannelChanged();
       state.activeChannelId = ch.id;
       state.activeChannelKind = ch.kind || "text";
       if (isVoice) {
+        state.messages = [];
         subscribeVoiceRoomParticipants(roomId);
-        if (state.joinedVoiceRoomId !== roomId) joinVoiceRoom(srv.id, ch.id, ch.name);
+        if (state.joinedVoiceRoomId !== roomId) joinVoiceRoom(grp.id, ch.id, ch.name);
       } else {
         subscribeMessages(ch.id);
       }
@@ -889,18 +1089,42 @@ function renderSidebar() {
     del.textContent = "×";
     del.addEventListener("click", async (e) => {
       e.stopPropagation();
-      if (!confirm(`Delete #${ch.name}?`)) return;
+      if (!confirm(L(`Delete #${ch.name}?`, `حذف #${ch.name}؟`))) return;
       if (db && fbFns) {
-        await fbFns.deleteDoc(fbFns.doc(db, "servers", srv.id, "channels", ch.id));
-      } else {
-        srv.channels = srv.channels.filter((c) => c.id !== ch.id);
+        try {
+          await fbFns.deleteDoc(fbFns.doc(db, "groups", grp.id, "channels", ch.id));
+        } catch (err) {
+          showToast(L("Delete failed", "فشل الحذف"), err?.message || String(err));
+          return;
+        }
       }
-      if (state.activeChannelId === ch.id) state.activeChannelId = null;
-      renderSidebar();
-      renderMain();
+      const remaining = (grp.channels || []).filter((c) => c.id !== ch.id);
+      grp.channels = remaining;
+      if (state.activeChannelId === ch.id) {
+        if (isVoice && state.joinedVoiceServerId === grp.id && state.joinedVoiceChannelId === ch.id) leaveVoiceRoom();
+        onChannelChanged();
+        const next = remaining[0];
+        if (next) {
+          state.activeChannelId = next.id;
+          state.activeChannelKind = next.kind || "text";
+          if (next.kind === "voice") {
+            state.messages = [];
+            subscribeVoiceRoomParticipants(voiceRoomIdFor(grp.id, next.id));
+          } else {
+            subscribeMessages(next.id);
+          }
+        } else {
+          state.activeChannelId = null;
+          state.activeChannelKind = "text";
+          state.messages = [];
+          if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+        }
+      }
+      renderAll();
     });
 
-    row.append(btn, del);
+    row.append(btn);
+    if (canManage) row.appendChild(del);
     const holder = isVoice ? els.voiceChannelsList : els.textChannelsList;
     holder.appendChild(row);
 
@@ -933,7 +1157,7 @@ function renderMain() {
   els.channelTopBar.classList.toggle("hidden", isFriends);
   els.friendsView.classList.toggle("hidden", !isFriends);
 
-  const isVoice = state.mode === "server" && state.activeChannelKind === "voice";
+  const isVoice = state.mode === "group" && state.activeChannelKind === "voice";
   els.voiceView.classList.toggle("hidden", !isVoice);
   els.chatView.classList.toggle("hidden", isFriends || isVoice);
 
@@ -943,12 +1167,12 @@ function renderMain() {
   }
 
   if (isVoice) {
-    const srv = state.servers.find((s) => s.id === state.activeServerId);
-    const ch = srv?.channels?.find((c) => c.id === state.activeChannelId);
-    const roomId = srv && ch ? voiceRoomIdFor(srv.id, ch.id) : null;
+    const grp = state.groups.find((g) => g.id === state.activeGroupId);
+    const ch = grp?.channels?.find((c) => c.id === state.activeChannelId);
+    const roomId = grp && ch ? voiceRoomIdFor(grp.id, ch.id) : null;
     els.headerIcon.innerHTML = SVG_VOICE;
     els.headerTitle.textContent = ch?.name || "Voice Lounge";
-    els.headerSubtitle.textContent = srv?.name || "";
+    els.headerSubtitle.textContent = grp?.name || "";
     els.voiceStageTitle.textContent = ch?.name || "Voice Lounge";
 
     const joined = roomId && state.joinedVoiceRoomId === roomId;
@@ -986,11 +1210,11 @@ function renderMain() {
     els.headerSubtitle.textContent = `@${state.activeDmUser.username || "user"}`;
     els.messageInput.placeholder = `Message @${state.activeDmUser.username || "user"}`;
   } else {
-    const srv = state.servers.find((s) => s.id === state.activeServerId);
-    const ch = srv?.channels?.find((c) => c.id === state.activeChannelId);
+    const grp = state.groups.find((g) => g.id === state.activeGroupId);
+    const ch = grp?.channels?.find((c) => c.id === state.activeChannelId);
     els.headerIcon.innerHTML = SVG_HASH;
     els.headerTitle.textContent = ch?.name || "general";
-    els.headerSubtitle.textContent = srv?.name || "";
+    els.headerSubtitle.textContent = grp?.name || "";
     els.messageInput.placeholder = `Message #${ch?.name || "general"}`;
   }
   renderMessages();
@@ -1159,8 +1383,738 @@ function renderFriendsMain() {
   });
 }
 
+/* ---------- Messages: ordering, replies, mentions, optimistic send ---------- */
+function clearReplyTarget() {
+  state.replyTarget = null;
+  renderReplyPreview();
+}
+
+function renderReplyPreview() {
+  const m = state.replyTarget;
+  if (!els.replyPreview) return;
+  els.replyPreview.classList.toggle("hidden", !m);
+  if (!m) return;
+  els.replyPreviewName.textContent = m.author || L("User", "مستخدم");
+  els.replyPreviewText.textContent = messageSnippet(m);
+}
+
+function messageSnippet(m, max = 110) {
+  const raw = String((m && m.content) || "").replace(/\s+/g, " ").trim();
+  if (raw) return raw.length > max ? raw.slice(0, max) + "…" : raw;
+  if (m && Array.isArray(m.attachments) && m.attachments.length) {
+    const first = m.attachments[0];
+    const isVideo = first.kind === "video" || String(first.type || "").startsWith("video/");
+    return isVideo ? L("🎬 Video attachment", "🎬 مرفق فيديو") : L("🖼️ Image attachment", "🖼️ مرفق صورة");
+  }
+  return "";
+}
+
+function setReplyTarget(m) {
+  if (!m || !m.id) return;
+  state.replyTarget = m;
+  renderReplyPreview();
+  if (els.messageInput) els.messageInput.focus();
+}
+
+function replyPayloadFor(m) {
+  if (!m || !m.id) return null;
+  return {
+    id: m.id,
+    author: m.author || L("User", "مستخدم"),
+    author_id: m.author_id || null,
+    author_username: m.author_username || null,
+    content: messageSnippet(m, 180),
+    has_attachments: Boolean(m.attachments && m.attachments.length),
+  };
+}
+
+function onChannelChanged() {
+  if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+  state.replyTarget = null;
+  renderReplyPreview();
+  closeMentionPopup();
+  closeEmojiPicker();
+  state.scrollToBottomOnNextRender = true;
+}
+
+function scrollToMessage(id) {
+  if (!id || !els.messagesContainer) return;
+  const target = Array.from(els.messagesContainer.querySelectorAll("[data-msg-id]")).find((el) => el.dataset.msgId === id);
+  if (!target) return;
+  target.scrollIntoView({ block: "center", behavior: "smooth" });
+  target.classList.remove("flash");
+  void target.offsetWidth; // restart animation
+  target.classList.add("flash");
+  setTimeout(() => target.classList.remove("flash"), 1600);
+}
+
+function appendRichText(el, content) {
+  const text = String(content || "");
+  const re = /@([a-zA-Z0-9._-]{2,32})/g;
+  const myUname = cleanUsername(state.profile.username);
+  let last = 0;
+  let match;
+  while ((match = re.exec(text))) {
+    const start = match.index;
+    const before = start > 0 ? text[start - 1] : "";
+    if (before && !/[\s(\[{"'>,;:!?]/.test(before)) continue;
+    if (start > last) el.appendChild(document.createTextNode(text.slice(last, start)));
+    const rawHandle = match[1];
+    const handle = cleanUsername(rawHandle);
+    const span = document.createElement("span");
+    span.className = "mention" + (handle === myUname ? " mention-me" : "");
+    span.textContent = "@" + rawHandle;
+    span.dataset.username = handle;
+    span.title = `@${handle}`;
+    span.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const u = findUserByUsername(handle);
+      if (u) openProfileCard(u);
+    });
+    el.appendChild(span);
+    last = re.lastIndex;
+  }
+  if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+}
+
+function messageMentionsMe(m) {
+  const content = String((m && m.content) || "");
+  const myUname = cleanUsername(state.profile.username);
+  if (!content || !myUname) return false;
+  const re = /@([a-zA-Z0-9._-]{2,32})/g;
+  let match;
+  while ((match = re.exec(content))) {
+    const start = match.index;
+    const before = start > 0 ? content[start - 1] : "";
+    if (before && !/[\s(\[{"'>,;:!?]/.test(before)) continue;
+    if (cleanUsername(match[1]) === myUname) return true;
+  }
+  return false;
+}
+
+/* ---------- Discord-like emoji set & recent reactions ---------- */
+const EMOJI_SETS = [
+  {
+    id: "smileys", icon: "😀", name: { en: "Smileys & People", ar: "وجوه ومشاعر" },
+    items: [
+      ["😀", "grin grinning happy smile"], ["😃", "smiley happy joy"], ["😄", "smile happy joy laugh"], ["😁", "grin beaming teeth"],
+      ["😆", "laugh satisfied happy"], ["😅", "sweat smile relief"], ["🤣", "rofl rolling laugh lol"], ["😂", "joy tears laugh lol funny"],
+      ["🙂", "slight smile"], ["🙃", "upside down silly"], ["😉", "wink"], ["😊", "blush smile happy"], ["😇", "innocent angel halo"],
+      ["🥰", "love hearts smile"], ["😍", "heart eyes love"], ["🤩", "star struck wow excited"], ["😘", "kiss heart"], ["😋", "yum tasty"],
+      ["😛", "tongue"], ["😜", "wink tongue silly"], ["🤪", "zany crazy"], ["🤨", "raised eyebrow suspicious"], ["🧐", "monocle hmm"],
+      ["🤓", "nerd glasses"], ["😎", "cool sunglasses"], ["🥳", "party celebrate"], ["😏", "smirk"], ["😒", "unamused meh"],
+      ["🙄", "eye roll"], ["😬", "grimace awkward"], ["😴", "sleeping zzz tired"], ["🤤", "drool"], ["😷", "mask sick"],
+      ["🤒", "sick thermometer"], ["🤕", "hurt bandage"], ["🤢", "nauseated sick"], ["🤮", "vomit"], ["🥵", "hot sweating"],
+      ["🥶", "cold freezing"], ["😵", "dizzy dead"], ["🤯", "mind blown exploding"], ["🤠", "cowboy"], ["😈", "devil smile"],
+      ["💀", "skull dead lol"], ["👻", "ghost boo"], ["👽", "alien ufo"], ["🤖", "robot bot"], ["🎃", "pumpkin halloween"],
+      ["😺", "cat smile"], ["😹", "cat joy tears"], ["😻", "cat heart eyes"], ["🙀", "cat scream"], ["😿", "cat cry"],
+      ["😭", "cry sob sad"], ["😡", "angry mad rage"], ["🤬", "swear curse"], ["🤔", "thinking hmm"], ["🤫", "shush quiet"],
+      ["🤗", "hug"], ["🤭", "giggle"], ["😐", "neutral meh"], ["😶", "speechless"], ["😮", "wow surprised"],
+      ["😲", "astonished shocked"], ["🥺", "pleading puppy eyes"], ["😢", "cry sad tear"], ["😤", "triumph huff"], ["😠", "angry"],
+      ["🤥", "liar pinocchio"], ["😌", "relieved calm"], ["😔", "pensive sad"],
+    ],
+  },
+  {
+    id: "gestures", icon: "👋", name: { en: "Gestures & People", ar: "إيماءات وأشخاص" },
+    items: [
+      ["👋", "wave hello hi bye"], ["🤚", "raised back hand"], ["🖐️", "hand fingers"], ["✋", "raised hand stop"], ["🖖", "vulcan spock"],
+      ["👌", "ok okay perfect"], ["🤌", "pinched fingers"], ["🤏", "pinch small"], ["✌️", "peace victory"], ["🤞", "fingers crossed luck"],
+      ["🤘", "rock horns metal"], ["🤙", "call me shaka"], ["👈", "point left"], ["👉", "point right"], ["👆", "point up"],
+      ["👇", "point down"], ["☝️", "point up one"], ["👍", "thumbs up like yes good"], ["👎", "thumbs down dislike no bad"], ["✊", "fist raised"],
+      ["👊", "punch fist bump"], ["👏", "clap applause bravo"], ["🙌", "raising hands praise"], ["🫶", "heart hands love"], ["👐", "open hands"],
+      ["🤲", "palms up together"], ["🤝", "handshake deal"], ["🙏", "pray thanks please"], ["✍️", "writing"], ["💅", "nails polish"],
+      ["💪", "muscle strong flex"], ["🦾", "mechanical arm"], ["🧠", "brain smart"], ["👀", "eyes look watching"], ["👁️", "eye"],
+      ["👅", "tongue"], ["👄", "lips mouth"], ["🫂", "hug people"], ["👑", "crown king queen"], ["🎓", "graduate school"],
+      ["🕵️", "detective spy"], ["💂", "guard"], ["🧙", "wizard mage"], ["🦸", "superhero"], ["🦹", "supervillain"],
+      ["🥷", "ninja"],
+    ],
+  },
+  {
+    id: "hearts", icon: "❤️", name: { en: "Hearts & Symbols", ar: "قلوب ورموز" },
+    items: [
+      ["❤️", "heart red love"], ["🧡", "orange heart"], ["💛", "yellow heart"], ["💚", "green heart"], ["💙", "blue heart"],
+      ["💜", "purple heart"], ["🖤", "black heart"], ["🤍", "white heart"], ["🤎", "brown heart"], ["💔", "broken heart"],
+      ["❣️", "heart exclamation"], ["💕", "two hearts love"], ["💞", "revolving hearts"], ["💓", "beating heart"], ["💗", "growing heart"],
+      ["💖", "sparkling heart"], ["💘", "heart arrow cupid"], ["💝", "heart gift"], ["💟", "heart decoration"], ["💋", "kiss lips"],
+      ["💯", "hundred 100 perfect"], ["💢", "anger symbol"], ["💥", "boom collision explosion"], ["💫", "dizzy star"], ["💦", "sweat droplets"],
+      ["💨", "dash wind fast"], ["✨", "sparkles shiny magic"], ["⭐", "star"], ["🌟", "glowing star"], ["🔥", "fire lit hot flame"],
+      ["🌈", "rainbow pride"], ["☀️", "sun sunny"], ["🌙", "moon night"], ["⚡", "lightning bolt zap"], ["☄️", "comet"],
+    ],
+  },
+  {
+    id: "animals", icon: "🐶", name: { en: "Animals & Nature", ar: "حيوانات وطبيعة" },
+    items: [
+      ["🐶", "dog puppy"], ["🐱", "cat kitten"], ["🐭", "mouse"], ["🐹", "hamster"], ["🐰", "rabbit bunny"],
+      ["🦊", "fox"], ["🐻", "bear"], ["🐼", "panda"], ["🐨", "koala"], ["🐯", "tiger"],
+      ["🦁", "lion"], ["🐮", "cow face"], ["🐷", "pig face"], ["🐸", "frog"], ["🐵", "monkey face"],
+      ["🙈", "see no evil monkey"], ["🙉", "hear no evil monkey"], ["🙊", "speak no evil monkey"], ["🐔", "chicken"], ["🐧", "penguin"],
+      ["🐦", "bird"], ["🦆", "duck"], ["🦅", "eagle"], ["🦉", "owl"], ["🦄", "unicorn"],
+      ["🐝", "bee"], ["🐛", "bug caterpillar"], ["🦋", "butterfly"], ["🐌", "snail"], ["🐞", "ladybug"],
+      ["🐢", "turtle"], ["🐍", "snake"], ["🐙", "octopus"], ["🦑", "squid"], ["🦀", "crab"],
+      ["🐬", "dolphin"], ["🐳", "whale"], ["🐟", "fish"], ["🦈", "shark"], ["🐊", "crocodile"],
+      ["🐘", "elephant"], ["🦒", "giraffe"], ["🐎", "horse"], ["🐑", "sheep"], ["🐐", "goat"],
+      ["🦌", "deer"], ["🐕", "dog"], ["🐈", "cat"], ["🐓", "rooster"], ["🦃", "turkey"],
+      ["🐇", "rabbit"], ["🐿️", "chipmunk"], ["🦔", "hedgehog"], ["🌵", "cactus"], ["🌲", "tree evergreen"],
+      ["🌳", "tree"], ["🌴", "palm tree"], ["🌱", "seedling plant"], ["🌿", "herb leaf"], ["🍀", "clover luck"],
+      ["🍁", "maple leaf"], ["🌸", "cherry blossom flower"], ["🌹", "rose flower"], ["🌻", "sunflower"], ["🌷", "tulip"],
+    ],
+  },
+  {
+    id: "food", icon: "🍕", name: { en: "Food & Drink", ar: "طعام وشراب" },
+    items: [
+      ["🍏", "green apple"], ["🍎", "red apple"], ["🍐", "pear"], ["🍊", "orange tangerine"], ["🍋", "lemon"],
+      ["🍌", "banana"], ["🍉", "watermelon"], ["🍇", "grapes"], ["🍓", "strawberry"], ["🫐", "blueberries"],
+      ["🍒", "cherries"], ["🍑", "peach"], ["🥭", "mango"], ["🍍", "pineapple"], ["🥥", "coconut"],
+      ["🥝", "kiwi"], ["🍅", "tomato"], ["🍆", "eggplant"], ["🥑", "avocado"], ["🥦", "broccoli"],
+      ["🥒", "cucumber"], ["🌶️", "hot pepper spicy"], ["🌽", "corn"], ["🥕", "carrot"], ["🥔", "potato"],
+      ["🍞", "bread"], ["🥐", "croissant"], ["🥯", "bagel"], ["🥖", "baguette"], ["🥨", "pretzel"],
+      ["🧇", "waffle"], ["🥞", "pancakes"], ["🧈", "butter"], ["🍳", "egg cooking"], ["🥓", "bacon"],
+      ["🥩", "steak meat"], ["🍗", "chicken leg"], ["🍖", "meat"], ["🌭", "hotdog"], ["🍔", "burger hamburger"],
+      ["🍟", "fries"], ["🍕", "pizza"], ["🥪", "sandwich"], ["🌮", "taco"], ["🌯", "burrito"],
+      ["🥗", "salad"], ["🍝", "spaghetti pasta"], ["🍜", "ramen noodles"], ["🍲", "stew"], ["🍛", "curry rice"],
+      ["🍣", "sushi"], ["🍱", "bento"], ["🍤", "shrimp fried"], ["🍙", "rice ball"], ["🍚", "rice"],
+      ["🍦", "ice cream soft"], ["🍨", "ice cream"], ["🍧", "shaved ice"], ["🍰", "cake slice"], ["🎂", "birthday cake"],
+      ["🧁", "cupcake"], ["🥧", "pie"], ["🍫", "chocolate"], ["🍬", "candy"], ["🍭", "lollipop"],
+      ["🍩", "donut"], ["🍪", "cookie"], ["🍿", "popcorn"], ["🍯", "honey"], ["🥛", "milk"],
+      ["☕", "coffee tea cafe"], ["🍵", "tea green"], ["🧃", "juice"], ["🥤", "soda cup"], ["🍺", "beer"],
+      ["🍻", "beers cheers"], ["🥂", "champagne cheers toast"], ["🍷", "wine"], ["🥃", "whiskey"], ["🍸", "cocktail"],
+      ["🍹", "tropical drink"], ["🍾", "champagne bottle"],
+    ],
+  },
+  {
+    id: "activities", icon: "⚽", name: { en: "Activities & Sports", ar: "أنشطة ورياضة" },
+    items: [
+      ["⚽", "soccer football"], ["🏀", "basketball"], ["🏈", "football american"], ["⚾", "baseball"], ["🥎", "softball"],
+      ["🎾", "tennis"], ["🏐", "volleyball"], ["🏉", "rugby"], ["🎱", "pool billiards 8ball"], ["🏓", "ping pong table tennis"],
+      ["🏸", "badminton"], ["🏒", "hockey"], ["🏑", "field hockey"], ["🥊", "boxing glove"], ["🥋", "martial arts karate"],
+      ["⛳", "golf"], ["🏹", "bow arrow archery"], ["🎣", "fishing"], ["🤿", "diving mask"], ["🎿", "ski"],
+      ["⛷️", "skier"], ["🏂", "snowboard"], ["🏋️", "weight lifting gym"], ["🤼", "wrestling"], ["🤸", "cartwheel"],
+      ["⛹️", "basketball player"], ["🤺", "fencing"], ["🏌️", "golfing"], ["🏇", "horse racing"], ["🧘", "yoga meditation"],
+      ["🏄", "surfing"], ["🏊", "swimming"], ["🤽", "water polo"], ["🚣", "rowing"], ["🧗", "climbing"],
+      ["🚵", "mountain biking"], ["🚴", "cycling"], ["🏆", "trophy win"], ["🥇", "gold medal first"], ["🥈", "silver medal"],
+      ["🥉", "bronze medal"], ["🏅", "medal"], ["🎖️", "military medal"], ["🎗️", "ribbon"], ["🎫", "ticket"],
+      ["🎟️", "admission tickets"], ["🎪", "circus tent"], ["🤹", "juggling"], ["🎭", "theater masks drama"], ["🎨", "art palette paint"],
+      ["🎬", "clapper movie film"], ["🎤", "microphone sing"], ["🎧", "headphones music"], ["🎼", "music score"], ["🎹", "piano keyboard"],
+      ["🥁", "drum"], ["🎷", "saxophone"], ["🎺", "trumpet"], ["🎸", "guitar"], ["🎻", "violin"],
+      ["🎲", "dice game"], ["♟️", "chess pawn"], ["🎯", "dart target bullseye"], ["🎳", "bowling"], ["🎮", "video game controller"],
+      ["🎰", "slot machine"], ["🧩", "puzzle"],
+    ],
+  },
+  {
+    id: "objects", icon: "🎁", name: { en: "Objects & Symbols", ar: "أشياء ورموز" },
+    items: [
+      ["🎉", "party popper tada celebrate"], ["🎊", "confetti ball"], ["🎈", "balloon"], ["🎁", "gift present"], ["🎀", "ribbon bow"],
+      ["💎", "gem diamond"], ["🔔", "bell notification"], ["🔕", "bell mute"], ["🎵", "music note"], ["🎶", "music notes"],
+      ["➕", "plus add"], ["➖", "minus"], ["➗", "divide"], ["✖️", "multiply x"], ["♾️", "infinity"],
+      ["💲", "dollar money"], ["💰", "money bag"], ["💳", "credit card"], ["🧾", "receipt"], ["💡", "light bulb idea"],
+      ["🔦", "flashlight"], ["🕯️", "candle"], ["🧯", "fire extinguisher"], ["🛍️", "shopping bags"], ["🛒", "shopping cart"],
+      ["🎒", "backpack"], ["🧳", "luggage"], ["🔑", "key"], ["🗝️", "old key"], ["🚪", "door"],
+      ["🪑", "chair"], ["🛏️", "bed"], ["🛋️", "couch"], ["🚗", "car red"], ["🚕", "taxi"],
+      ["🚙", "suv"], ["🚌", "bus"], ["🏎️", "race car fast"], ["🚓", "police car"], ["🚑", "ambulance"],
+      ["🚒", "fire engine"], ["🚚", "truck"], ["🚜", "tractor"], ["🏍️", "motorcycle"], ["🛵", "scooter"],
+      ["🚲", "bicycle bike"], ["✈️", "airplane plane"], ["🚀", "rocket"], ["🛸", "ufo flying saucer"], ["🚁", "helicopter"],
+      ["⛵", "sailboat"], ["🚤", "speedboat"], ["🛳️", "cruise ship"], ["⚓", "anchor"], ["🗺️", "world map"],
+      ["🧭", "compass"], ["⏰", "alarm clock"], ["⏳", "hourglass"], ["⌛", "hourglass done"], ["📱", "phone mobile"],
+      ["💻", "laptop computer"], ["⌨️", "keyboard"], ["🖥️", "desktop monitor"], ["🖨️", "printer"], ["🖱️", "mouse"],
+      ["💾", "floppy save"], ["💿", "cd disc"], ["📷", "camera photo"], ["📹", "video camera"], ["🎥", "movie camera"],
+      ["📺", "tv television"], ["📻", "radio"], ["🔋", "battery"], ["🔌", "plug"], ["💤", "sleep zzz"],
+      ["✅", "check done yes"], ["❌", "cross no x wrong"], ["⭕", "circle"], ["❗", "exclamation"], ["❓", "question"],
+      ["⚠️", "warning"], ["🚫", "prohibited no"], ["♻️", "recycle"], ["🆗", "ok button"], ["🆕", "new"],
+      ["🆒", "cool"], ["🆓", "free"], ["🆙", "up"], ["▶️", "play"], ["⏸️", "pause"],
+      ["⏹️", "stop"], ["⏭️", "next track"], ["⏮️", "previous track"], ["🔀", "shuffle"], ["🔁", "repeat"],
+      ["🔴", "red circle"], ["🟠", "orange circle"], ["🟡", "yellow circle"], ["🟢", "green circle"], ["🔵", "blue circle"],
+      ["🟣", "purple circle"], ["⚫", "black circle"], ["⚪", "white circle"], ["🟥", "red square"], ["🟩", "green square"],
+      ["🟦", "blue square"], ["🟨", "yellow square"], ["🏁", "checkered flag finish"], ["🚩", "triangular flag"], ["🎌", "crossed flags"],
+      ["🏳️", "white flag"], ["🏴", "black flag"],
+    ],
+  },
+];
+
+const RECENT_EMOJIS_KEY = "ruzcord_recent_emojis";
+let recentEmojisMemo = null;
+
+function getRecentEmojis() {
+  if (Array.isArray(recentEmojisMemo)) return recentEmojisMemo;
+  let list = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECENT_EMOJIS_KEY) || "[]");
+    if (Array.isArray(raw)) list = raw.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 24).slice(0, 24);
+  } catch {}
+  recentEmojisMemo = list;
+  return list;
+}
+
+function rememberEmoji(emoji) {
+  if (!emoji) return;
+  const list = [emoji, ...getRecentEmojis().filter((e) => e !== emoji)].slice(0, 24);
+  recentEmojisMemo = list;
+  try { localStorage.setItem(RECENT_EMOJIS_KEY, JSON.stringify(list)); } catch {}
+}
+
+function quickReactionEmojis() {
+  const recent = getRecentEmojis();
+  const base = recent.length ? recent : ["😂", "👍", "❤️"];
+  return base.slice(0, 3);
+}
+
+/* ---------- Emoji picker ---------- */
+let emojiPickerTarget = null;
+let emojiPickerSetId = null;
+let emojiPickerQuery = "";
+
+function emojiMatchesQuery(item, tokens) {
+  if (!tokens.length) return true;
+  const hay = (item[0] + " " + (item[1] || "")).toLowerCase();
+  return tokens.every((tk) => hay.includes(tk));
+}
+
+function renderEmojiGrid() {
+  if (!els.emojiGrid || !els.emojiTabs) return;
+  const query = emojiPickerQuery.trim().toLowerCase();
+  const recent = getRecentEmojis();
+
+  els.emojiTabs.innerHTML = "";
+  const tabDefs = [];
+  if (recent.length) tabDefs.push({ id: "__recent", icon: "🕘", label: L("Recent", "الأخيرة") });
+  EMOJI_SETS.forEach((s) => tabDefs.push({ id: s.id, icon: s.icon, label: s.name[state.lang] || s.name.en }));
+  if (!emojiPickerSetId || !tabDefs.some((td) => td.id === emojiPickerSetId)) emojiPickerSetId = tabDefs[0] ? tabDefs[0].id : null;
+  els.emojiTabs.classList.toggle("hidden", Boolean(query));
+  tabDefs.forEach((td) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "emoji-tab" + (!query && td.id === emojiPickerSetId ? " active" : "");
+    b.textContent = td.icon;
+    b.title = td.label;
+    b.setAttribute("aria-label", td.label);
+    b.addEventListener("click", () => {
+      emojiPickerSetId = td.id;
+      emojiPickerQuery = "";
+      if (els.emojiSearch) els.emojiSearch.value = "";
+      renderEmojiGrid();
+    });
+    els.emojiTabs.appendChild(b);
+  });
+
+  let items = [];
+  if (query) {
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const all = [];
+    EMOJI_SETS.forEach((s) => s.items.forEach((it) => all.push(it)));
+    items = all.filter((it) => emojiMatchesQuery(it, tokens));
+  } else if (emojiPickerSetId === "__recent") {
+    items = recent.map((e) => [e, "recent"]);
+  } else {
+    const set = EMOJI_SETS.find((s) => s.id === emojiPickerSetId);
+    items = set ? set.items : [];
+  }
+
+  els.emojiGrid.innerHTML = "";
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "emoji-empty";
+    empty.textContent = query ? L("No emoji found", "لا توجد نتائج") : L("No recent emoji yet", "لا توجد إيموجيات حديثة");
+    els.emojiGrid.appendChild(empty);
+    return;
+  }
+  items.forEach(([emoji, keywords]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "emoji-cell";
+    b.textContent = emoji;
+    b.title = keywords ? `${emoji} ${keywords.split(" ").slice(0, 3).join(", ")}` : emoji;
+    b.addEventListener("click", () => {
+      const target = emojiPickerTarget;
+      closeEmojiPicker();
+      if (!target || !target.id) return;
+      const fresh = state.messages.find((m) => m.id === target.id) || target;
+      toggleReaction(fresh, emoji);
+    });
+    els.emojiGrid.appendChild(b);
+  });
+}
+
+function openEmojiPicker(msg, anchorEl) {
+  if (!msg || !msg.id || !els.emojiPicker) return;
+  const isOpen = !els.emojiPicker.classList.contains("hidden");
+  if (isOpen && emojiPickerTarget && emojiPickerTarget.id === msg.id) {
+    closeEmojiPicker();
+    return;
+  }
+  emojiPickerTarget = msg;
+  emojiPickerQuery = "";
+  if (els.emojiSearch) els.emojiSearch.value = "";
+  els.emojiPicker.classList.remove("hidden");
+  renderEmojiGrid();
+
+  if (window.innerWidth > 640) {
+    const rect = anchorEl && anchorEl.getBoundingClientRect
+      ? anchorEl.getBoundingClientRect()
+      : { left: window.innerWidth / 2, right: window.innerWidth / 2, top: window.innerHeight / 2, bottom: window.innerHeight / 2 };
+    const pw = 336, ph = 400;
+    let left = rect.right - pw;
+    if (left < 8) left = rect.left;
+    left = Math.min(Math.max(8, left), Math.max(8, window.innerWidth - pw - 8));
+    let top = rect.top - ph - 8;
+    if (top < 8) top = Math.min(Math.max(8, rect.bottom + 8), Math.max(8, window.innerHeight - ph - 8));
+    els.emojiPicker.style.left = `${left}px`;
+    els.emojiPicker.style.top = `${top}px`;
+    if (els.emojiSearch) { try { els.emojiSearch.focus({ preventScroll: true }); } catch { els.emojiSearch.focus(); } }
+  } else {
+    els.emojiPicker.style.left = "";
+    els.emojiPicker.style.top = "";
+  }
+  document.querySelectorAll(".msg-act-btn.picker-open").forEach((b) => b.classList.remove("picker-open"));
+  if (anchorEl && anchorEl.classList) anchorEl.classList.add("picker-open");
+}
+
+function closeEmojiPicker() {
+  if (!els.emojiPicker) return;
+  els.emojiPicker.classList.add("hidden");
+  emojiPickerTarget = null;
+  document.querySelectorAll(".msg-act-btn.picker-open").forEach((b) => b.classList.remove("picker-open"));
+}
+
+/* ---------- Mentions autocomplete (composer) ---------- */
+let mentionItems = [];
+let mentionIndex = 0;
+let mentionCtx = null;
+
+function getMentionContext() {
+  const input = els.messageInput;
+  if (!input) return null;
+  const pos = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+  const before = input.value.slice(0, pos);
+  const m = before.match(/(^|[\s(])@([a-zA-Z0-9._-]*)$/);
+  if (!m) return null;
+  return { query: m[2].toLowerCase(), start: pos - m[2].length - 1, end: pos };
+}
+
+function mentionCandidates(query) {
+  const map = new Map();
+  const add = (u, rank) => {
+    if (!u || !u.username) return;
+    const handle = cleanUsername(u.username);
+    if (!handle) return;
+    const full = resolveUser(u.id, u);
+    if (full.id === state.profile.id) return;
+    const name = String(full.display_name || "").toLowerCase();
+    if (query && !handle.startsWith(query) && !name.includes(query)) return;
+    const score = rank + (query ? (handle.startsWith(query) ? 0 : 10) : 0);
+    const existing = map.get(handle);
+    if (!existing || score < existing.score) map.set(handle, { user: full, score });
+  };
+  state.friends.forEach((f) => add(f, 0));
+  state.dmThreads.forEach((d) => add(d, 1));
+  state.members.forEach((u) => add(u, 2));
+  return Array.from(map.values())
+    .sort((a, b) => a.score - b.score || String(a.user.display_name || a.user.username || "").localeCompare(String(b.user.display_name || b.user.username || "")))
+    .slice(0, 6)
+    .map((x) => x.user);
+}
+
+function renderMentionPopup(items, activeIndex) {
+  const pop = els.mentionPopup;
+  if (!pop) return;
+  pop.innerHTML = "";
+  if (!items.length) { pop.classList.add("hidden"); return; }
+  pop.classList.remove("hidden");
+  items.forEach((u, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mention-item" + (idx === activeIndex ? " active" : "");
+    btn.dataset.index = String(idx);
+    btn.setAttribute("role", "option");
+    const av = document.createElement("div");
+    av.className = "avatar xs";
+    paintAvatar(av, u.display_name || u.username, u.avatar_color, u.avatar_url);
+    const nm = document.createElement("span");
+    nm.className = "mention-item-name";
+    nm.textContent = u.display_name || u.username;
+    const hd = document.createElement("span");
+    hd.className = "mention-item-handle";
+    hd.textContent = `@${u.username}`;
+    btn.append(av, nm, hd);
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault(); // keep focus inside the text input
+      selectMention(u.username);
+    });
+    pop.appendChild(btn);
+  });
+}
+
+function updateMentionPopup() {
+  const ctx = getMentionContext();
+  if (!ctx) { closeMentionPopup(); return; }
+  const items = mentionCandidates(ctx.query);
+  if (!items.length) { closeMentionPopup(); return; }
+  if (!mentionCtx || mentionCtx.query !== ctx.query) mentionIndex = 0;
+  mentionCtx = ctx;
+  mentionItems = items;
+  if (mentionIndex >= items.length) mentionIndex = 0;
+  renderMentionPopup(items, mentionIndex);
+}
+
+function closeMentionPopup() {
+  mentionCtx = null;
+  mentionItems = [];
+  mentionIndex = 0;
+  if (els.mentionPopup) els.mentionPopup.classList.add("hidden");
+}
+
+function selectMention(username) {
+  const ctx = mentionCtx || getMentionContext();
+  if (!ctx) { closeMentionPopup(); return; }
+  const input = els.messageInput;
+  const val = input.value;
+  const insert = `@${username} `;
+  input.value = val.slice(0, ctx.start) + insert + val.slice(ctx.end);
+  const caret = ctx.start + insert.length;
+  try { input.setSelectionRange(caret, caret); } catch {}
+  closeMentionPopup();
+  input.focus();
+}
+
+/* ---------- Message rendering ---------- */
+function isNearBottomOfMessages() {
+  const c = els.messagesContainer;
+  if (!c) return true;
+  return c.scrollHeight - c.scrollTop - c.clientHeight < 140;
+}
+
+function createMessageRow(m, opts = {}) {
+  const pending = Boolean(opts.pending);
+  const failed = Boolean(opts.failed);
+  const sentOptimistic = Boolean(opts.sentOptimistic);
+  const row = document.createElement("div");
+  row.className = "msg-row" + (opts.grouped ? " grouped" : "");
+  if (pending || sentOptimistic) row.classList.add("optimistic");
+  if (pending) row.classList.add("pending");
+  if (failed) row.classList.add("failed");
+  if (m.id) row.dataset.msgId = m.id;
+  if (m.client_id) row.dataset.clientId = m.client_id;
+
+  const gutter = document.createElement("div");
+  gutter.className = "msg-gutter";
+  const u = resolveUser(m.author_id, {
+    id: m.author_id, display_name: m.author, username: m.author_username || m.author,
+    avatar_color: m.avatar_color, avatar_url: m.avatar_url,
+  });
+  if (opts.grouped) {
+    const ht = document.createElement("span");
+    ht.className = "msg-hover-time";
+    ht.textContent = formatTime(msgTime(m));
+    gutter.appendChild(ht);
+  } else {
+    const av = document.createElement("div");
+    av.className = "avatar md";
+    av.style.cursor = "pointer";
+    paintAvatar(av, u.display_name || m.author, u.avatar_color || m.avatar_color, u.avatar_url || m.avatar_url);
+    av.addEventListener("click", () => openProfileCard(u));
+    gutter.appendChild(av);
+  }
+
+  const body = document.createElement("div");
+  body.className = "msg-body";
+  if (!opts.grouped) {
+    const hdr = document.createElement("div");
+    hdr.className = "msg-header";
+    const authEl = document.createElement("span");
+    authEl.className = "msg-author";
+    authEl.textContent = m.author || "User";
+    authEl.addEventListener("click", () => openProfileCard(u));
+    const tm = document.createElement("span");
+    tm.className = "msg-time";
+    tm.textContent = formatTime(msgTime(m));
+    hdr.append(authEl, tm);
+    body.appendChild(hdr);
+  }
+
+  if (m.reply_to) {
+    const ref = document.createElement("button");
+    ref.type = "button";
+    ref.className = "msg-reply-ref";
+    ref.title = L("Jump to message", "الانتقال إلى الرسالة");
+    const icon = document.createElement("span");
+    icon.className = "msg-reply-icon";
+    icon.innerHTML = SVG_REPLY;
+    const line = document.createElement("span");
+    line.className = "msg-reply-line";
+    const nm = document.createElement("strong");
+    nm.textContent = m.reply_to.author || "User";
+    const sn = document.createElement("span");
+    sn.textContent = m.reply_to.content || "";
+    line.append(nm, sn);
+    ref.append(icon, line);
+    ref.addEventListener("click", () => scrollToMessage(m.reply_to.id));
+    body.appendChild(ref);
+  }
+
+  if (m.content) {
+    const txt = document.createElement("div");
+    txt.className = "msg-text";
+    appendRichText(txt, m.content);
+    body.appendChild(txt);
+  }
+
+  if (Array.isArray(m.attachments) && m.attachments.length) {
+    const attWrap = document.createElement("div");
+    attWrap.className = "msg-attachments" + (m.attachments.length > 1 ? " multi" : "");
+    m.attachments.forEach((att) => {
+      const node = buildAttachmentNode(att);
+      if (node) attWrap.appendChild(node);
+    });
+    if (attWrap.childNodes.length) body.appendChild(attWrap);
+  }
+
+  // Reactions (server-backed messages only)
+  if (!pending && !failed && !sentOptimistic) {
+    const rx = m.reactions || {};
+    const rxKeys = Object.keys(rx).filter((k) => Array.isArray(rx[k]) && rx[k].length);
+    if (rxKeys.length) {
+      const rwrap = document.createElement("div");
+      rwrap.className = "msg-reactions";
+      rxKeys.forEach((em) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const mine = rx[em].includes(state.profile.id);
+        chip.className = "reaction-chip" + (mine ? " mine" : "");
+        chip.dataset.emoji = em;
+        chip.title = `${em} ${rx[em].map((id) => {
+          const usr = resolveUser(id);
+          return usr.display_name || usr.username || "User";
+        }).join(", ")}`;
+        const emEl = document.createElement("span");
+        emEl.className = "reaction-emoji";
+        emEl.textContent = em;
+        const ct = document.createElement("span");
+        ct.className = "reaction-count";
+        ct.textContent = String(rx[em].length);
+        chip.append(emEl, ct);
+        chip.addEventListener("click", () => toggleReaction(m, em));
+        rwrap.appendChild(chip);
+      });
+      body.appendChild(rwrap);
+    }
+  }
+
+  if (pending) {
+    const stateLine = document.createElement("div");
+    stateLine.className = "msg-state pending";
+    stateLine.innerHTML = SVG_CLOCK;
+    const label = document.createElement("span");
+    label.textContent = t("sending");
+    stateLine.appendChild(label);
+    body.appendChild(stateLine);
+  }
+
+  if (failed) {
+    const bar = document.createElement("div");
+    bar.className = "msg-failed-bar";
+    const alertIcon = document.createElement("span");
+    alertIcon.className = "msg-failed-icon";
+    alertIcon.innerHTML = SVG_ALERT;
+    const msg = document.createElement("span");
+    msg.className = "msg-failed-text";
+    msg.textContent = `${t("not_sent")}${m._error ? " — " + m._error : ""}`;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "msg-failed-btn retry";
+    retry.textContent = t("retry");
+    retry.addEventListener("click", (e) => { e.stopPropagation(); retryPendingMessage(m); });
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "msg-failed-btn delete";
+    del.textContent = t("delete");
+    del.addEventListener("click", (e) => { e.stopPropagation(); discardPendingMessage(m); });
+    bar.append(alertIcon, msg, retry, del);
+    body.appendChild(bar);
+  }
+
+  // Hover actions for confirmed messages
+  if (!pending && !failed && !sentOptimistic && m.id) {
+    const acts = document.createElement("div");
+    acts.className = "msg-actions";
+    quickReactionEmojis().forEach((em) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "msg-act-btn emoji-quick";
+      b.textContent = em;
+      b.title = `${t("add_reaction")}: ${em}`;
+      b.addEventListener("click", () => toggleReaction(m, em));
+      acts.appendChild(b);
+    });
+
+    const addReactionBtn = document.createElement("button");
+    addReactionBtn.type = "button";
+    addReactionBtn.className = "msg-act-btn add-reaction";
+    addReactionBtn.title = t("add_reaction");
+    addReactionBtn.setAttribute("aria-label", t("add_reaction"));
+    addReactionBtn.innerHTML = SVG_SMILE;
+    addReactionBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openEmojiPicker(m, addReactionBtn);
+    });
+    acts.appendChild(addReactionBtn);
+
+    const replyBtn = document.createElement("button");
+    replyBtn.type = "button";
+    replyBtn.className = "msg-act-btn reply";
+    replyBtn.title = t("reply");
+    replyBtn.setAttribute("aria-label", t("reply"));
+    replyBtn.innerHTML = SVG_REPLY;
+    replyBtn.addEventListener("click", () => setReplyTarget(m));
+    acts.appendChild(replyBtn);
+
+    if (m.author_id === state.profile.id) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "msg-act-btn del";
+      del.title = t("delete");
+      del.setAttribute("aria-label", t("delete"));
+      del.innerHTML = SVG_TRASH;
+      del.addEventListener("click", () => deleteMessage(m));
+      acts.appendChild(del);
+    }
+    row.append(gutter, body, acts);
+  } else {
+    row.append(gutter, body);
+  }
+  return row;
+}
+
+async function deleteMessage(m) {
+  if (!db || !fbFns || !state.activeChannelId || !m || !m.id) return;
+  const channelId = state.activeChannelId;
+  try {
+    await fbFns.deleteDoc(fbFns.doc(db, "messages", channelId, "items", m.id));
+    if (fbStorage && fbFns.ref && fbFns.deleteObject && Array.isArray(m.attachments)) {
+      m.attachments.forEach((att) => {
+        if (att && att.path) fbFns.deleteObject(fbFns.ref(fbStorage, att.path)).catch(() => {});
+      });
+    }
+    if (Array.isArray(m.attachments)) {
+      m.attachments.forEach((att) => {
+        if (att && att.mid) deleteChunkedMedia(att.mid).catch(() => {});
+      });
+    }
+  } catch (err) {
+    showToast(L("Delete failed", "فشل حذف الرسالة"), err?.message || String(err));
+  }
+}
+
 function renderMessages() {
   const c = els.messagesContainer;
+  if (!c) return;
+  const channelId = state.activeChannelId;
+  if (!channelId) {
+    c.innerHTML = "";
+    return;
+  }
+
+  const prevTop = c.scrollTop;
+  const stick = state.scrollToBottomOnNextRender || isNearBottomOfMessages();
+  state.scrollToBottomOnNextRender = false;
+
   c.innerHTML = "";
   const welcome = document.createElement("div");
   welcome.className = "chat-welcome";
@@ -1172,11 +2126,27 @@ function renderMessages() {
   welcome.append(wt, ws);
   c.appendChild(welcome);
 
+  // 1) Confirmed messages: deterministic order (created_at asc, then id asc).
+  const sorted = [...state.messages].sort((a, b) => {
+    const dt = msgTime(a) - msgTime(b);
+    if (dt !== 0) return dt;
+    return String(a.id || "").localeCompare(String(b.id || ""));
+  });
+  // 2) Optimistic outgoing messages for this channel always come after confirmed ones.
+  const pending = state.pendingMessages
+    .filter((p) => p.channel_id === channelId)
+    .slice()
+    .sort((a, b) => (msgTime(a) - msgTime(b)) || String(a.client_id).localeCompare(String(b.client_id)));
+  // Safety: hide an optimistic entry if a server copy with the same client_id is already listed.
+  const serverClientIds = new Set(sorted.map((m) => m.client_id).filter(Boolean));
+  const pendingToShow = pending.filter((p) => !serverClientIds.has(p.client_id));
+
   let lastDay = "";
   let prevMsg = null;
 
-  state.messages.forEach((m) => {
-    const day = formatDayLabel(m.created_at);
+  sorted.forEach((m) => {
+    const tMs = msgTime(m);
+    const day = formatDayLabel(tMs || Date.now());
     if (day !== lastDay) {
       lastDay = day;
       const div = document.createElement("div");
@@ -1185,133 +2155,168 @@ function renderMessages() {
       c.appendChild(div);
       prevMsg = null;
     }
-
-    const grouped = prevMsg && prevMsg.author_id === m.author_id && (m.created_at - prevMsg.created_at) < 5 * 60 * 1000;
-    const row = document.createElement("div");
-    row.className = "msg-row" + (grouped ? " grouped" : "");
-
-    const gutter = document.createElement("div");
-    gutter.className = "msg-gutter";
-    if (grouped) {
-      const ht = document.createElement("span");
-      ht.className = "msg-hover-time";
-      ht.textContent = formatTime(m.created_at);
-      gutter.appendChild(ht);
-    } else {
-      const av = document.createElement("div");
-      av.className = "avatar md";
-      av.style.cursor = "pointer";
-      const u = resolveUser(m.author_id, { id: m.author_id, display_name: m.author, username: m.author_username || m.author, avatar_color: m.avatar_color, avatar_url: m.avatar_url });
-      paintAvatar(av, u.display_name || m.author, u.avatar_color || m.avatar_color, u.avatar_url || m.avatar_url);
-      av.addEventListener("click", () => openProfileCard(u));
-      gutter.appendChild(av);
-    }
-
-    const body = document.createElement("div");
-    body.className = "msg-body";
-    if (!grouped) {
-      const hdr = document.createElement("div");
-      hdr.className = "msg-header";
-      const authEl = document.createElement("span");
-      authEl.className = "msg-author";
-      authEl.textContent = m.author || "User";
-      authEl.addEventListener("click", () => openProfileCard(resolveUser(m.author_id, { id: m.author_id, display_name: m.author, username: m.author_username || m.author, avatar_color: m.avatar_color, avatar_url: m.avatar_url })));
-      const tm = document.createElement("span");
-      tm.className = "msg-time";
-      tm.textContent = formatTime(m.created_at);
-      hdr.append(authEl, tm);
-      body.appendChild(hdr);
-    }
-
-    if (m.content) {
-      const txt = document.createElement("div");
-      txt.className = "msg-text";
-      txt.textContent = m.content;
-      body.appendChild(txt);
-    }
-
-    if (Array.isArray(m.attachments) && m.attachments.length) {
-      const attWrap = document.createElement("div");
-      attWrap.className = "msg-attachments" + (m.attachments.length > 1 ? " multi" : "");
-      m.attachments.forEach((att) => {
-        const node = buildAttachmentNode(att);
-        if (node) attWrap.appendChild(node);
-      });
-      if (attWrap.childNodes.length) body.appendChild(attWrap);
-    }
-
-    // Reactions
-    const rx = m.reactions || {};
-    const rxKeys = Object.keys(rx).filter((k) => Array.isArray(rx[k]) && rx[k].length);
-    if (rxKeys.length) {
-      const rwrap = document.createElement("div");
-      rwrap.className = "msg-reactions";
-      rxKeys.forEach((em) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "reaction-chip" + (rx[em].includes(state.profile.id) ? " mine" : "");
-        chip.textContent = `${em} ${rx[em].length}`;
-        chip.addEventListener("click", () => toggleReaction(m, em));
-        rwrap.appendChild(chip);
-      });
-      body.appendChild(rwrap);
-    }
-
-    // Hover Actions
-    const acts = document.createElement("div");
-    acts.className = "msg-actions";
-    ["👍", "❤️", "😂"].forEach((em) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "msg-act-btn";
-      b.textContent = em;
-      b.addEventListener("click", () => toggleReaction(m, em));
-      acts.appendChild(b);
-    });
-    if (m.author_id === state.profile.id) {
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "msg-act-btn del";
-      del.title = "Delete";
-      del.textContent = "🗑";
-      del.addEventListener("click", async () => {
-        if (!db || !fbFns || !state.activeChannelId) return;
-        try {
-          await fbFns.deleteDoc(fbFns.doc(db, "messages", state.activeChannelId, "items", m.id));
-          if (fbStorage && fbFns.ref && fbFns.deleteObject && Array.isArray(m.attachments)) {
-            m.attachments.forEach((att) => {
-              if (att?.path) fbFns.deleteObject(fbFns.ref(fbStorage, att.path)).catch(() => {});
-            });
-          }
-          if (Array.isArray(m.attachments)) {
-            m.attachments.forEach((att) => {
-              if (att?.mid) deleteChunkedMedia(att.mid).catch(() => {});
-            });
-          }
-        } catch (err) {
-          showToast(state.lang === "ar" ? "فشل حذف الرسالة" : "Delete failed", err?.message || String(err));
-        }
-      });
-      acts.appendChild(del);
-    }
-
-    row.append(gutter, body, acts);
+    const grouped = Boolean(prevMsg && prevMsg.author_id === m.author_id && (tMs - msgTime(prevMsg)) < 5 * 60 * 1000);
+    const row = createMessageRow(m, { grouped });
+    if (messageMentionsMe(m)) row.classList.add("mentions-me");
     c.appendChild(row);
     prevMsg = m;
   });
 
-  c.scrollTop = c.scrollHeight;
+  pendingToShow.forEach((p) => {
+    const tMs = msgTime(p) || Date.now();
+    const day = formatDayLabel(tMs);
+    if (day !== lastDay) {
+      lastDay = day;
+      const div = document.createElement("div");
+      div.className = "date-divider";
+      div.textContent = day;
+      c.appendChild(div);
+      prevMsg = null;
+    }
+    const failed = p._status === "failed";
+    const grouped = Boolean(prevMsg && prevMsg.author_id === p.author_id && (tMs - msgTime(prevMsg)) < 5 * 60 * 1000);
+    const row = createMessageRow(p, {
+      grouped: grouped && !failed,
+      pending: p._status === "pending",
+      failed,
+      sentOptimistic: p._status === "sent",
+    });
+    if (messageMentionsMe(p)) row.classList.add("mentions-me");
+    c.appendChild(row);
+    prevMsg = p;
+  });
+
+  if (stick) c.scrollTop = c.scrollHeight;
+  else c.scrollTop = prevTop;
+}
+
+/* ---------- Optimistic sending (pending -> sent / failed + retry) ---------- */
+let pendingSeq = 0;
+
+function makeClientId() {
+  pendingSeq += 1;
+  return `${state.profile.id}_${Date.now().toString(36)}_${pendingSeq.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function cleanupPendingEntry(entry) {
+  if (!entry) return;
+  entry._removed = true;
+  (entry._previewUrls || []).forEach((u) => { try { URL.revokeObjectURL(u); } catch {} });
+  entry._previewUrls = [];
+}
+
+function renderIfActiveChannel(channelId) {
+  if (state.activeChannelId === channelId && state.mode !== "friends") renderMessages();
+}
+
+async function sendPendingMessage(entry) {
+  if (!entry || entry.sending || entry._removed) return;
+  if (!state.pendingMessages.includes(entry)) return;
+  if (entry._status === "failed") {
+    entry._status = "pending";
+    entry._error = "";
+  }
+  entry.sending = true;
+  renderIfActiveChannel(entry.channel_id);
+  try {
+    if (!db || !fbFns || !auth?.currentUser) throw new Error(tAtt("not_connected"));
+    const channelId = entry.channel_id;
+    if (entry.mode === "dm" && entry.dmUser) await upsertDmThread(resolveUser(entry.dmUser.id, entry.dmUser));
+
+    // Upload attachments that are not uploaded yet (already uploaded ones are reused on retry).
+    if (Array.isArray(entry._files) && entry._files.length) {
+      const uploaded = Array.isArray(entry._uploadedAtts) ? [...entry._uploadedAtts] : [];
+      for (let i = uploaded.length; i < entry._files.length; i++) {
+        const up = await uploadAttachment(entry._files[i], channelId);
+        uploaded.push(up);
+        entry._uploadedAtts = uploaded;
+      }
+      entry.attachments = uploaded;
+    }
+
+    const payload = {
+      author_id: entry.author_id,
+      author: entry.author,
+      author_username: entry.author_username,
+      avatar_color: entry.avatar_color,
+      avatar_url: entry.avatar_url,
+      content: entry.content,
+      reactions: {},
+      created_at: entry.created_at,
+      client_id: entry.client_id,
+    };
+    if (entry.reply_to) payload.reply_to = entry.reply_to;
+    if (Array.isArray(entry._uploadedAtts) && entry._uploadedAtts.length) payload.attachments = entry._uploadedAtts;
+    await fbFns.addDoc(fbFns.collection(db, "messages", channelId, "items"), payload);
+
+    entry.sending = false;
+    if (entry._removed) return;
+    entry._status = "sent";
+    renderIfActiveChannel(channelId);
+
+    // Safety net: normally the realtime snapshot replaces this optimistic entry first.
+    setTimeout(() => {
+      if (entry._removed || !state.pendingMessages.includes(entry) || entry._status !== "sent") return;
+      state.pendingMessages = state.pendingMessages.filter((p) => p !== entry);
+      cleanupPendingEntry(entry);
+      if (channelId === state.activeChannelId && !state.messages.some((m) => m.client_id === entry.client_id)) {
+        state.messages = [...state.messages, { ...payload, id: `local_${entry.client_id}` }];
+      }
+      renderIfActiveChannel(channelId);
+    }, 4000);
+  } catch (err) {
+    entry.sending = false;
+    if (entry._removed) return;
+    entry._status = "failed";
+    entry._error = err?.code === "permission-denied"
+      ? L("Permission denied — publish firestore.rules.", "تم رفض الإذن — انشر firestore.rules.")
+      : (err?.userMessage || err?.message || L("Failed to send", "فشل الإرسال"));
+    console.error("Send message failed:", err);
+    renderIfActiveChannel(entry.channel_id);
+  }
+}
+
+function retryPendingMessage(entry) {
+  if (!entry || entry.sending || entry._removed) return;
+  sendPendingMessage(entry);
+}
+
+function discardPendingMessage(entry) {
+  if (!entry || entry.sending || entry._removed) return;
+  entry._removed = true;
+  state.pendingMessages = state.pendingMessages.filter((p) => p !== entry);
+  (entry._uploadedAtts || []).forEach((a) => {
+    if (!a) return;
+    if (a.mid) deleteChunkedMedia(a.mid).catch(() => {});
+    if (a.path && fbStorage && fbFns?.ref && fbFns?.deleteObject) fbFns.deleteObject(fbFns.ref(fbStorage, a.path)).catch(() => {});
+  });
+  cleanupPendingEntry(entry);
+  renderIfActiveChannel(entry.channel_id);
 }
 
 async function toggleReaction(msg, emoji) {
-  if (!db || !fbFns || !state.activeChannelId || !msg.id) return;
+  if (!db || !fbFns || !state.activeChannelId || !msg || !msg.id) return;
+  const channelId = state.activeChannelId;
   const rx = { ...(msg.reactions || {}) };
   const arr = Array.isArray(rx[emoji]) ? [...rx[emoji]] : [];
   const i = arr.indexOf(state.profile.id);
   if (i >= 0) arr.splice(i, 1); else arr.push(state.profile.id);
-  rx[emoji] = arr;
-  await fbFns.updateDoc(fbFns.doc(db, "messages", state.activeChannelId, "items", msg.id), { reactions: rx });
+  if (arr.length) rx[emoji] = arr; else delete rx[emoji];
+  msg.reactions = rx;
+  rememberEmoji(emoji);
+  if (channelId === state.activeChannelId) renderMessages();
+  try {
+    await fbFns.updateDoc(fbFns.doc(db, "messages", channelId, "items", msg.id), { reactions: rx });
+  } catch (err) {
+    showToast(
+      L("Reaction failed", "فشل التفاعل"),
+      err?.code === "permission-denied"
+        ? L("Publish the updated firestore.rules.", "انشر ملف firestore.rules المحدّث.")
+        : (err?.message || String(err))
+    );
+  }
 }
+
 
 function renderRightPanel() {
   const isHome = state.mode === "friends" || state.mode === "dm";
@@ -1354,9 +2359,35 @@ function renderRightPanel() {
     return;
   }
 
-  els.membersHeading.textContent = `MEMBERS — ${state.members.length}`;
+  const grp = currentGroup();
+  const isOwner = Boolean(grp && grp.owner_id === state.profile.id);
+  const memberIds = grp ? Array.from(new Set([grp.owner_id, ...(grp.member_ids || [])].filter(Boolean))) : [];
+  const members = memberIds
+    .map((id) => resolveUser(id))
+    .filter(Boolean)
+    .sort((a, b) => {
+      const ao = a.id === grp.owner_id ? 0 : 1;
+      const bo = b.id === grp.owner_id ? 0 : 1;
+      if (ao !== bo) return ao - bo;
+      return (a.display_name || a.username || "").localeCompare(b.display_name || b.username || "");
+    });
+  els.membersHeading.textContent = `${L("MEMBERS", "الأعضاء")} — ${members.length}`;
+  els.groupAddFriendsBtn.classList.toggle("hidden", !isOwner);
+  els.groupDangerZone.classList.toggle("hidden", !grp);
+  els.deleteGroupBtn.classList.toggle("hidden", !isOwner);
+  els.leaveGroupBtn.classList.toggle("hidden", isOwner);
+
   els.membersList.innerHTML = "";
-  state.members.forEach((u) => {
+  if (!members.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.style.fontSize = "12px";
+    empty.style.padding = "6px 8px";
+    empty.textContent = L("No members to show yet.", "لا يوجد أعضاء لعرضهم.");
+    els.membersList.appendChild(empty);
+    return;
+  }
+  members.forEach((u) => {
     const item = document.createElement("div");
     item.className = "member-item";
     const wrap = document.createElement("div");
@@ -1377,9 +2408,223 @@ function renderRightPanel() {
     st.textContent = u.custom_status || `@${u.username}`;
     meta.append(nm, st);
     item.append(wrap, meta);
+
+    if (grp && u.id === grp.owner_id) {
+      const ownerTag = document.createElement("span");
+      ownerTag.className = "member-owner-tag";
+      ownerTag.textContent = L("Owner", "المالك");
+      item.appendChild(ownerTag);
+    } else if (grp && isOwner) {
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "member-remove-btn";
+      rm.title = L("Remove from group", "إزالة من المجموعة");
+      rm.setAttribute("aria-label", "Remove from group");
+      rm.innerHTML = SVG_X;
+      rm.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const nm = u.display_name || u.username || "User";
+        if (!confirm(L(`Remove ${nm} from this group?`, `إزالة ${nm} من هذه المجموعة؟`))) return;
+        await removeGroupMember(grp, u.id);
+      });
+      item.appendChild(rm);
+    }
     item.addEventListener("click", () => openProfileCard(u));
     els.membersList.appendChild(item);
   });
+}
+
+/* ---------- Friend-Only Groups ---------- */
+function currentGroup() {
+  return state.groups.find((g) => g.id === state.activeGroupId) || null;
+}
+
+function renderGroupFriendPicker() {
+  const wrap = els.groupFriendPicker;
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  const friends = state.friends
+    .map((f) => resolveUser(f.id, f))
+    .filter((f) => f.id !== state.profile.id)
+    .sort((a, b) => (a.display_name || a.username || "").localeCompare(b.display_name || b.username || ""));
+  els.groupFriendsHint.textContent = friends.length ? t("group_friends_desc") : t("group_no_friends");
+  if (!friends.length) {
+    wrap.classList.add("is-empty");
+    return;
+  }
+  wrap.classList.remove("is-empty");
+  friends.forEach((f) => {
+    const label = document.createElement("label");
+    label.className = "pick-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.value = f.id;
+    cb.className = "pick-check";
+    const av = document.createElement("div");
+    av.className = "avatar sm";
+    paintAvatar(av, f.display_name || f.username, f.avatar_color, f.avatar_url);
+    const meta = document.createElement("div");
+    meta.className = "pick-meta";
+    const nm = document.createElement("div");
+    nm.className = "pick-name";
+    nm.textContent = f.display_name || f.username;
+    const hd = document.createElement("div");
+    hd.className = "pick-handle";
+    hd.textContent = `@${f.username}`;
+    meta.append(nm, hd);
+    label.append(cb, av, meta);
+    wrap.appendChild(label);
+  });
+}
+
+function openGroupAddFriendsDialog() {
+  const grp = currentGroup();
+  if (!grp) return;
+  if (grp.owner_id !== state.profile.id) {
+    showToast(L("Group owner only", "لمالك المجموعة فقط"), L("Only the group owner can add friends.", "فقط مالك المجموعة يمكنه إضافة الأصدقاء."));
+    return;
+  }
+  const wrap = els.groupAddFriendsList;
+  wrap.innerHTML = "";
+  const memberIds = new Set([grp.owner_id, ...(grp.member_ids || [])]);
+  const candidates = state.friends
+    .map((f) => resolveUser(f.id, f))
+    .filter((f) => !memberIds.has(f.id))
+    .sort((a, b) => (a.display_name || a.username || "").localeCompare(b.display_name || b.username || ""));
+  if (!candidates.length) {
+    const p = document.createElement("p");
+    p.className = "muted pick-empty";
+    p.textContent = t("group_add_empty");
+    wrap.appendChild(p);
+  } else {
+    candidates.forEach((f) => {
+      const row = document.createElement("div");
+      row.className = "pick-row";
+      const av = document.createElement("div");
+      av.className = "avatar sm";
+      paintAvatar(av, f.display_name || f.username, f.avatar_color, f.avatar_url);
+      const meta = document.createElement("div");
+      meta.className = "pick-meta";
+      const nm = document.createElement("div");
+      nm.className = "pick-name";
+      nm.textContent = f.display_name || f.username;
+      const hd = document.createElement("div");
+      hd.className = "pick-handle";
+      hd.textContent = `@${f.username}`;
+      meta.append(nm, hd);
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn primary small";
+      addBtn.textContent = t("add");
+      addBtn.addEventListener("click", async () => {
+        addBtn.disabled = true;
+        await addGroupMember(grp, f);
+        if (els.groupAddFriendsDialog.open) openGroupAddFriendsDialog();
+      });
+      row.append(av, meta, addBtn);
+      wrap.appendChild(row);
+    });
+  }
+  if (!els.groupAddFriendsDialog.open) els.groupAddFriendsDialog.showModal();
+}
+
+async function addGroupMember(grp, friend) {
+  if (!grp || !friend || !friend.id) return;
+  if (!state.friends.some((f) => f.id === friend.id)) {
+    showToast(L("Friends only", "للأصدقاء فقط"), L("You can only add people from your friends list.", "يمكنك إضافة أصدقائك فقط."));
+    return;
+  }
+  if ((grp.member_ids || []).includes(friend.id) || friend.id === state.profile.id) return;
+  if (!db || !fbFns || !auth?.currentUser) return;
+  const next = Array.from(new Set([...(grp.member_ids || []), friend.id]));
+  try {
+    await fbFns.updateDoc(fbFns.doc(db, "groups", grp.id), { member_ids: next });
+    grp.member_ids = next;
+    renderRightPanel();
+    const nm = friend.display_name || friend.username || "Friend";
+    showToast(L("Friend added to group", "تمت إضافة الصديق للمجموعة"), `${nm} • @${friend.username || "user"}`);
+  } catch (err) {
+    console.error("addGroupMember failed:", err);
+    showToast(
+      L("Could not add friend", "تعذر إضافة الصديق"),
+      err?.code === "permission-denied"
+        ? L("Publish the updated firestore.rules.", "انشر ملف firestore.rules المحدّث.")
+        : (err?.message || String(err))
+    );
+  }
+}
+
+async function removeGroupMember(grp, memberId) {
+  if (!grp || !memberId || memberId === grp.owner_id) return;
+  if (!db || !fbFns || !auth?.currentUser) return;
+  const next = (grp.member_ids || []).filter((id) => id !== memberId);
+  try {
+    await fbFns.updateDoc(fbFns.doc(db, "groups", grp.id), { member_ids: next });
+    grp.member_ids = next;
+    renderRightPanel();
+  } catch (err) {
+    console.error("removeGroupMember failed:", err);
+    showToast(
+      L("Could not remove member", "تعذر إزالة العضو"),
+      err?.code === "permission-denied"
+        ? L("Publish the updated firestore.rules.", "انشر ملف firestore.rules المحدّث.")
+        : (err?.message || String(err))
+    );
+  }
+}
+
+function resetToHomeAfterGroupLoss() {
+  state.mode = "friends";
+  state.activeGroupId = null;
+  state.activeChannelId = null;
+  state.activeChannelKind = "text";
+  state.messages = [];
+  if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+}
+
+async function leaveGroup(grp) {
+  if (!grp || !db || !fbFns || !auth?.currentUser) return;
+  if (!confirm(L(`Leave "${grp.name}"?`, `مغادرة "${grp.name}"؟`))) return;
+  const next = (grp.member_ids || []).filter((id) => id !== state.profile.id);
+  try {
+    await fbFns.updateDoc(fbFns.doc(db, "groups", grp.id), { member_ids: next });
+    if (state.joinedVoiceServerId === grp.id) await leaveVoiceRoom();
+    if (state.activeGroupId === grp.id) resetToHomeAfterGroupLoss();
+    state.groups = state.groups.filter((g) => g.id !== grp.id);
+    renderAll();
+  } catch (err) {
+    console.error("leaveGroup failed:", err);
+    showToast(
+      L("Could not leave group", "تعذر مغادرة المجموعة"),
+      err?.code === "permission-denied"
+        ? L("Publish the updated firestore.rules.", "انشر ملف firestore.rules المحدّث.")
+        : (err?.message || String(err))
+    );
+  }
+}
+
+async function deleteGroup(grp) {
+  if (!grp || !db || !fbFns || !auth?.currentUser) return;
+  if (grp.owner_id !== state.profile.id) return;
+  if (!confirm(L(`Delete "${grp.name}" and all its channels?`, `حذف "${grp.name}" وكل روماتها؟`))) return;
+  try {
+    for (const ch of grp.channels || []) {
+      try { await fbFns.deleteDoc(fbFns.doc(db, "groups", grp.id, "channels", ch.id)); } catch {}
+    }
+    await fbFns.deleteDoc(fbFns.doc(db, "groups", grp.id));
+    if (state.joinedVoiceServerId === grp.id) await leaveVoiceRoom();
+    if (state.activeGroupId === grp.id) resetToHomeAfterGroupLoss();
+    state.groups = state.groups.filter((g) => g.id !== grp.id);
+    renderAll();
+  } catch (err) {
+    console.error("deleteGroup failed:", err);
+    showToast(
+      L("Could not delete group", "تعذر حذف المجموعة"),
+      err?.code === "permission-denied"
+        ? L("Publish the updated firestore.rules.", "انشر ملف firestore.rules المحدّث.")
+        : (err?.message || String(err))
+    );
+  }
 }
 
 /* ---------- WebRTC Voice Rooms (Fixed!) ---------- */
@@ -1419,7 +2664,7 @@ function subscribeVoiceRoomParticipants(roomId) {
         if (audio) { audio.srcObject = null; audio.remove(); }
       });
       renderSidebar();
-      if (state.mode === "server" && state.activeChannelKind === "voice") renderMain();
+      if (state.mode === "group" && state.activeChannelKind === "voice") renderMain();
     },
     (err) => {
       console.warn("Voice peers listener error:", err);
@@ -1652,30 +2897,51 @@ function toggleDeafen() {
 }
 
 /* ---------- Cloud Subscriptions ---------- */
+function channelTranscriptReset() {
+  state.messages = [];
+  if (els.messagesContainer) els.messagesContainer.innerHTML = "";
+}
+
 function subscribeMessages(channelId) {
   if (!db || !fbFns || !channelId) return;
   if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+  state.scrollToBottomOnNextRender = true;
+  channelTranscriptReset();
   const q = fbFns.query(fbFns.collection(db, "messages", channelId, "items"), fbFns.orderBy("created_at", "asc"));
   unsubMessages = fbFns.onSnapshot(q, (snap) => {
-    state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    renderMessages();
-  });
-}
+    const pendingClientIds = new Set(
+      state.pendingMessages.filter((p) => p.channel_id === channelId).map((p) => p.client_id)
+    );
+    const visible = [];
+    const confirmedClientIds = new Set();
+    snap.docs.forEach((d) => {
+      const data = d.data() || {};
+      const hasPendingWrites = Boolean(d.metadata && d.metadata.hasPendingWrites);
+      // The optimistic entry already represents our own un-acknowledged writes.
+      if (data.client_id && pendingClientIds.has(data.client_id)) {
+        if (hasPendingWrites) return; // hide the local echo until the server confirms it
+        confirmedClientIds.add(data.client_id);
+      }
+      visible.push({ id: d.id, ...data });
+    });
 
-async function ensureSeedServer() {
-  const sref = fbFns.doc(db, "servers", "ruzcord-hq");
-  const snap = await fbFns.getDoc(sref);
-  if (!snap.exists()) {
-    await fbFns.setDoc(sref, { name: "Ruzcord HQ", icon: "R", created_at: Date.now() });
-    await fbFns.setDoc(fbFns.doc(db, "servers", "ruzcord-hq", "channels", "ch-general"), { name: "general", kind: "text", created_at: Date.now() });
-    await fbFns.setDoc(fbFns.doc(db, "servers", "ruzcord-hq", "channels", "ch-hangout"), { name: "hangout", kind: "text", created_at: Date.now() + 1 });
-    await fbFns.setDoc(fbFns.doc(db, "servers", "ruzcord-hq", "channels", "ch-voice"), { name: "Voice Lounge", kind: "voice", created_at: Date.now() + 2 });
-  }
+    if (confirmedClientIds.size) {
+      const removed = [];
+      state.pendingMessages = state.pendingMessages.filter((p) => {
+        const done = p.channel_id === channelId && confirmedClientIds.has(p.client_id);
+        if (done) removed.push(p);
+        return !done;
+      });
+      removed.forEach(cleanupPendingEntry);
+    }
+
+    state.messages = visible;
+    if (channelId === state.activeChannelId) renderMessages();
+  }, (err) => notifyRulesError(err));
 }
 
 async function loadCloudData() {
   if (!db || !fbFns) return;
-  try { await ensureSeedServer(); } catch (err) { console.warn("Seed server skipped:", err); }
 
   fbFns.onSnapshot(fbFns.collection(db, "users"), (snap) => {
     state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1722,16 +2988,54 @@ async function loadCloudData() {
     if (state.mode === "friends" || state.mode === "dm") renderSidebar();
   });
 
-  fbFns.onSnapshot(fbFns.query(fbFns.collection(db, "servers"), fbFns.orderBy("created_at", "asc")), async (snap) => {
-    const list = [];
-    for (const d of snap.docs) {
-      const chSnap = await fbFns.getDocs(fbFns.query(fbFns.collection(db, "servers", d.id, "channels"), fbFns.orderBy("created_at", "asc")));
-      list.push({ id: d.id, ...d.data(), channels: chSnap.docs.map((c) => ({ id: c.id, ...c.data() })) });
-    }
-    state.servers = list;
-    renderServers();
-    renderSidebar();
-  });
+  // Friend-only groups: only groups where I'm a member are ever fetched.
+  fbFns.onSnapshot(
+    fbFns.query(fbFns.collection(db, "groups"), fbFns.where("member_ids", "array-contains", state.profile.id)),
+    async (snap) => {
+      const base = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = [];
+      for (const g of base) {
+        let channels = [];
+        try {
+          const chSnap = await fbFns.getDocs(fbFns.query(fbFns.collection(db, "groups", g.id, "channels"), fbFns.orderBy("created_at", "asc")));
+          channels = chSnap.docs.map((c) => ({ id: c.id, ...c.data() }));
+        } catch (err) {
+          console.warn("Group channels load failed:", err);
+        }
+        list.push({ ...g, channels });
+      }
+      list.sort((a, b) => toMillis(a.created_at) - toMillis(b.created_at));
+      state.groups = list;
+
+      if (state.mode === "group") {
+        const active = list.find((g) => g.id === state.activeGroupId);
+        if (!active) {
+          if (state.joinedVoiceServerId && !list.some((g) => g.id === state.joinedVoiceServerId)) leaveVoiceRoom();
+          resetToHomeAfterGroupLoss();
+        } else if (state.activeChannelId && !(active.channels || []).some((c) => c.id === state.activeChannelId)) {
+          const first = (active.channels || [])[0];
+          onChannelChanged();
+          if (first) {
+            state.activeChannelId = first.id;
+            state.activeChannelKind = first.kind || "text";
+            if (first.kind === "voice") {
+              state.messages = [];
+              subscribeVoiceRoomParticipants(voiceRoomIdFor(active.id, first.id));
+            } else {
+              subscribeMessages(first.id);
+            }
+          } else {
+            state.activeChannelId = null;
+            state.activeChannelKind = "text";
+            state.messages = [];
+            if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+          }
+        }
+      }
+      renderAll();
+    },
+    (err) => notifyRulesError(err)
+  );
 }
 
 async function initFirebaseIfConfigured() {
@@ -1773,8 +3077,9 @@ async function initFirebaseIfConfigured() {
         const uniqueUser = await pickUniqueUsername(baseUser, user.uid);
         state.profile = {
           id: user.uid, username: uniqueUser, display_name: user.displayName || uniqueUser,
-          avatar_color: "#5865f2", avatar_url: user.photoURL || null,
+          avatar_color: "#5865f2", banner_color: "#5865f2", avatar_url: user.photoURL || null,
           bio: "", custom_status: "", presence: "online", email: user.email || "",
+          created_at: Date.now(),
         };
         await fsMod.setDoc(uref, state.profile);
       }
@@ -1808,8 +3113,8 @@ function tAtt(key) {
     only_media: ar ? "يمكن إرسال الصور والفيديو فقط." : "Only images and videos can be sent.",
     too_big: ar ? `حجم الملف أكبر من ${MAX_ATTACHMENT_MB} ميجابايت.` : `File is larger than ${MAX_ATTACHMENT_MB} MB.`,
     too_many: ar ? `يمكن إرفاق ${MAX_ATTACHMENTS_PER_MESSAGE} ملفات كحد أقصى في الرسالة.` : `You can attach up to ${MAX_ATTACHMENTS_PER_MESSAGE} files per message.`,
-    storage_needed: ar ? "تعذر رفع الملف. فعّل Firebase Storage وانشر storage.rules ثم أعد المحاولة." : "Upload failed. Enable Firebase Storage and deploy storage.rules, then try again.",
-    chunk_too_big: ar ? `حجم الفيديو أكبر من ${MAX_CHUNKED_MB} ميجابايت. فعّل Firebase Storage من الكونسول لإرسال ملفات أكبر.` : `Video is larger than ${MAX_CHUNKED_MB} MB. Enable Firebase Storage in the console to send bigger files.`,
+    storage_needed: ar ? "تعذر رفع الملف. تأكد من الاتصال ومن نشر firestore.rules ثم أعد المحاولة." : "Upload failed. Check your connection and make sure firestore.rules is published, then try again.",
+    chunk_too_big: ar ? `حجم الفيديو أكبر من ${MAX_CHUNKED_MB} ميجابايت. قصّره أو اضغطه، أو فعّل Firebase Storage (خطة Blaze) لإرسال ملفات أكبر.` : `Video is larger than ${MAX_CHUNKED_MB} MB. Trim/shorten it, or enable Firebase Storage (Blaze plan) for bigger files.`,
     uploading: ar ? "جارٍ الرفع..." : "Uploading...",
     not_connected: ar ? "غير متصل بالسحابة. أعد تحميل الصفحة." : "Not connected to the cloud. Reload the page.",
     send_failed: ar ? "فشل إرسال الرسالة: " : "Message failed: ",
@@ -1897,8 +3202,8 @@ async function uploadAttachment(file, channelId) {
     }
   }
 
-  // 1) Preferred path: Firebase Storage.
-  if (fbStorage && fbFns?.ref && fbFns?.uploadBytes && fbFns?.getDownloadURL && auth?.currentUser) {
+  // 1) Preferred path: Firebase Storage (only when the bucket exists).
+  if (!storageUnavailable && fbStorage && fbFns?.ref && fbFns?.uploadBytes && fbFns?.getDownloadURL && auth?.currentUser) {
     try {
       const safe = (att.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60)) || "file";
       const path = `attachments/${channelId}/${state.profile.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safe}`;
@@ -1907,7 +3212,10 @@ async function uploadAttachment(file, channelId) {
       const url = await fbFns.getDownloadURL(sref);
       return { ...att, url, path };
     } catch (err) {
-      console.warn("Storage upload failed, trying inline fallback:", err);
+      // Storage requires the paid Blaze plan on this project, so skip it for the
+      // rest of the session and use the Firestore-chunk / inline fallback instead.
+      storageUnavailable = true;
+      console.warn("Storage unavailable, using Firestore fallback:", err?.code || err?.message || err);
     }
   }
 
@@ -2206,8 +3514,8 @@ els.authRegisterBtn.addEventListener("click", async () => {
       throw resErr;
     }
     await fbFns.setDoc(fbFns.doc(db, "users", cred.user.uid), {
-      username: uname, display_name: rawInput || uname, avatar_color: "#5865f2", avatar_url: null,
-      bio: "", custom_status: "", presence: "online", email: cred.user.email || "",
+      username: uname, display_name: rawInput || uname, avatar_color: "#5865f2", banner_color: "#5865f2", avatar_url: null,
+      bio: "", custom_status: "", presence: "online", email: cred.user.email || "", created_at: Date.now(),
     });
   } catch (err) { els.authFeedback.textContent = authErrText(err); }
 });
@@ -2248,6 +3556,7 @@ els.addVoiceChannelBtn.addEventListener("click", () => openCreateChannel("voice"
 els.addServerBtn.addEventListener("click", () => {
   document.getElementById("newServerName").value = "";
   document.getElementById("newServerIcon").value = "";
+  renderGroupFriendPicker();
   els.serverDialog.showModal();
 });
 
@@ -2262,15 +3571,48 @@ els.stageDeafenBtn.addEventListener("click", toggleDeafen);
 els.disconnectVoiceBtn.addEventListener("click", leaveVoiceRoom);
 els.stageLeaveBtn.addEventListener("click", leaveVoiceRoom);
 els.stageJoinBtn.addEventListener("click", () => {
-  const srv = state.servers.find((s) => s.id === state.activeServerId);
-  const ch = srv?.channels?.find((c) => c.id === state.activeChannelId);
-  if (srv && ch) joinVoiceRoom(srv.id, ch.id, ch.name);
+  const grp = currentGroup();
+  const ch = grp?.channels?.find((c) => c.id === state.activeChannelId);
+  if (grp && ch) joinVoiceRoom(grp.id, ch.id, ch.name);
 });
 
 els.popMessageBtn.addEventListener("click", () => {
   els.profileCardDialog.close();
   if (state.popUser) openDm(state.popUser);
 });
+
+els.popEditBtn?.addEventListener("click", () => {
+  els.profileCardDialog.close();
+  openSettings();
+});
+
+els.popCopyBtn?.addEventListener("click", async () => {
+  const handle = state.popUser?.username || "";
+  if (!handle) return;
+  try { await navigator.clipboard.writeText(handle); } catch {}
+  showToast(L("Copied", "تم النسخ"), `@${handle}`);
+});
+
+els.groupAddFriendsBtn?.addEventListener("click", () => openGroupAddFriendsDialog());
+els.leaveGroupBtn?.addEventListener("click", () => leaveGroup(currentGroup()));
+els.deleteGroupBtn?.addEventListener("click", () => deleteGroup(currentGroup()));
+els.replyCancelBtn?.addEventListener("click", clearReplyTarget);
+
+els.emojiSearch?.addEventListener("input", () => {
+  emojiPickerQuery = els.emojiSearch.value || "";
+  renderEmojiGrid();
+});
+document.addEventListener("click", (e) => {
+  if (!els.emojiPicker || els.emojiPicker.classList.contains("hidden")) return;
+  if (els.emojiPicker.contains(e.target)) return;
+  if (e.target.closest && e.target.closest(".add-reaction")) return;
+  closeEmojiPicker();
+});
+document.addEventListener("scroll", (e) => {
+  if (!els.emojiPicker || els.emojiPicker.classList.contains("hidden")) return;
+  if (e.target instanceof Node && els.emojiPicker.contains(e.target)) return;
+  closeEmojiPicker();
+}, true);
 
 els.copyHandleBtn.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(state.profile.username); } catch {}
@@ -2360,67 +3702,114 @@ els.addFriendForm.addEventListener("submit", async (e) => {
   }
 });
 
+els.messageInput.addEventListener("input", () => updateMentionPopup());
+els.messageInput.addEventListener("blur", () => {
+  setTimeout(() => { if (document.activeElement !== els.messageInput) closeMentionPopup(); }, 120);
+});
+els.messageInput.addEventListener("keydown", (e) => {
+  const popupOpen = els.mentionPopup && !els.mentionPopup.classList.contains("hidden") && mentionItems.length > 0;
+  if (popupOpen) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      mentionIndex = (mentionIndex + 1) % mentionItems.length;
+      renderMentionPopup(mentionItems, mentionIndex);
+      return;
+    }
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      mentionIndex = (mentionIndex - 1 + mentionItems.length) % mentionItems.length;
+      renderMentionPopup(mentionItems, mentionIndex);
+      return;
+    }
+    if (e.key === "Enter" || e.key === "Tab") {
+      e.preventDefault();
+      const pick = mentionItems[mentionIndex];
+      if (pick) selectMention(pick.username);
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeMentionPopup();
+      return;
+    }
+  }
+  if (e.key === "Escape" && state.replyTarget) {
+    e.preventDefault();
+    clearReplyTarget();
+  }
+});
+els.emojiSearch?.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); closeEmojiPicker(); }
+});
+
 els.messageForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (state.uploading) return;
   const text = els.messageInput.value.trim();
   const files = [...(state.pendingFiles || [])];
   if (!text && !files.length) return;
   if (!state.activeChannelId) return;
   els.attachmentFeedback.className = "feedback";
   els.attachmentFeedback.textContent = "";
+  if (state.mode === "dm" && state.activeDmUser && !canMessageUser(state.activeDmUser)) {
+    showPrivacyBlockedToast(state.activeDmUser);
+    return;
+  }
   if (!db || !fbFns || !auth?.currentUser) {
     els.attachmentFeedback.className = "feedback err";
     els.attachmentFeedback.textContent = tAtt("not_connected");
     return;
   }
-  if (state.mode === "dm" && state.activeDmUser && !canMessageUser(state.activeDmUser)) {
-    showPrivacyBlockedToast(state.activeDmUser);
-    return;
-  }
 
   const channelId = state.activeChannelId;
-  const dmUser = state.activeDmUser;
-  const createdAtts = [];
-  state.uploading = true;
-  if (files.length) renderPendingAttachments();
+  const mode = state.mode;
+  const dmUser = mode === "dm" && state.activeDmUser ? { ...state.activeDmUser } : null;
+  const replyTarget = state.replyTarget;
+  const previewFiles = files.map((it) => it.file);
+  let previewUrls = [];
   try {
-    const attachments = [];
-    for (const item of files) {
-      item.uploading = true;
-      renderPendingAttachments();
-      const up = await uploadAttachment(item.file, channelId);
-      attachments.push(up);
-      createdAtts.push(up);
-    }
-    if (state.mode === "dm" && dmUser) await upsertDmThread(dmUser);
-    const payload = {
-      author_id: state.profile.id,
-      author: state.profile.display_name || state.profile.username,
-      author_username: state.profile.username,
-      avatar_color: state.profile.avatar_color || "#5865f2",
-      avatar_url: state.profile.avatar_url || null,
-      content: text,
-      reactions: {},
-      created_at: Date.now(),
-    };
-    if (attachments.length) payload.attachments = attachments;
-    await fbFns.addDoc(fbFns.collection(db, "messages", channelId, "items"), payload);
-    els.messageInput.value = "";
-    state.uploading = false;
-    clearPendingFiles();
-  } catch (err) {
-    for (const a of createdAtts) { if (a?.mid) deleteChunkedMedia(a.mid).catch(() => {}); }
-    console.error("Send message failed:", err);
-    els.attachmentFeedback.className = "feedback err";
-    els.attachmentFeedback.textContent = err?.code === "permission-denied"
-      ? (state.lang === "ar" ? "تم رفض الإذن من Firestore. تأكد من نشر firestore.rules." : "Permission denied by Firestore. Deploy firestore.rules.")
-      : (err?.userMessage || ((state.lang === "ar" ? tAtt("send_failed") : "Message failed: ") + (err?.message || String(err))));
-  } finally {
-    state.uploading = false;
-    (state.pendingFiles || []).forEach((it) => { it.uploading = false; });
-    renderPendingAttachments();
+    previewUrls = previewFiles.map((file) => URL.createObjectURL(file));
+  } catch {
+    previewUrls = previewFiles.map(() => "");
   }
+
+  const entry = {
+    client_id: makeClientId(),
+    channel_id: channelId,
+    mode,
+    dmUser,
+    author_id: state.profile.id,
+    author: state.profile.display_name || state.profile.username,
+    author_username: state.profile.username,
+    avatar_color: state.profile.avatar_color || "#5865f2",
+    avatar_url: state.profile.avatar_url || null,
+    content: text,
+    created_at: Date.now(),
+    reply_to: replyPayloadFor(replyTarget),
+    attachments: previewFiles.map((file, idx) => {
+      const isImage = (file.type || "").startsWith("image/");
+      return {
+        name: file.name || (isImage ? "image" : "video"),
+        type: file.type || "",
+        size: file.size,
+        kind: isImage ? "image" : "video",
+        url: previewUrls[idx] || "",
+      };
+    }),
+    _files: previewFiles,
+    _uploadedAtts: [],
+    _previewUrls: previewUrls,
+    _status: "pending",
+    sending: false,
+  };
+
+  state.pendingMessages.push(entry);
+  els.messageInput.value = "";
+  clearReplyTarget();
+  closeMentionPopup();
+  clearPendingFiles();
+  state.scrollToBottomOnNextRender = true;
+  renderMessages();
+  sendPendingMessage(entry);
 });
 
 /* Attachment picker, previews & media viewer */
@@ -2481,6 +3870,7 @@ function openSettings() {
   els.emailInput.value = state.profile.email || "";
   els.newPasswordInput.value = "";
   els.avatarColorInput.value = state.profile.avatar_color || "#5865f2";
+  if (els.bannerColorInput) els.bannerColorInput.value = state.profile.banner_color || state.profile.avatar_color || "#5865f2";
   els.statusInput.value = state.profile.custom_status || "";
   els.presenceInput.value = state.profile.presence || "online";
   els.bioInput.value = state.profile.bio || "";
@@ -2496,16 +3886,18 @@ function updatePreview() {
   const dn = els.displayNameInput.value.trim() || els.usernameInput.value.trim() || "User";
   const un = cleanUsername(els.usernameInput.value) || "user";
   const col = els.avatarColorInput.value || "#5865f2";
+  const bannerCol = (els.bannerColorInput && els.bannerColorInput.value) || col;
   const url = state.pendingAvatarUrl === undefined ? state.profile.avatar_url : state.pendingAvatarUrl;
   els.avatarColorHex.textContent = col;
-  els.previewBanner.style.backgroundColor = col;
+  if (els.bannerColorHex) els.bannerColorHex.textContent = bannerCol;
+  els.previewBanner.style.background = bannerStyleFor({ banner_color: bannerCol });
   paintAvatar(els.previewAvatar, dn, col, url);
   els.previewDot.className = `presence-dot ${els.presenceInput.value || "online"}`;
   els.previewDisplayName.textContent = dn;
   els.previewUsername.textContent = `@${un}`;
-  els.previewBio.textContent = els.bioInput.value.trim();
+  els.previewBio.textContent = els.bioInput.value.trim() || t("no_bio");
 }
-[els.displayNameInput, els.usernameInput, els.bioInput, els.avatarColorInput, els.presenceInput].forEach((el) => el.addEventListener("input", updatePreview));
+[els.displayNameInput, els.usernameInput, els.bioInput, els.avatarColorInput, els.presenceInput, els.bannerColorInput].filter(Boolean).forEach((el) => el.addEventListener("input", updatePreview));
 
 els.avatarFileInput.addEventListener("change", () => {
   const file = els.avatarFileInput.files?.[0];
@@ -2566,6 +3958,7 @@ els.settingsForm.addEventListener("submit", async (e) => {
   state.profile.presence = els.presenceInput.value || "online";
   state.profile.bio = els.bioInput.value.trim();
   state.profile.avatar_color = els.avatarColorInput.value || "#5865f2";
+  state.profile.banner_color = (els.bannerColorInput && els.bannerColorInput.value) || state.profile.avatar_color;
   if (state.pendingAvatarUrl !== undefined) state.profile.avatar_url = state.pendingAvatarUrl;
   state.lang = els.languageSelect.value === "ar" ? "ar" : "en";
   state.profile.require_friend_to_dm = Boolean(els.privacyDmToggle.checked);
@@ -2589,28 +3982,71 @@ document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener(
 els.serverForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = document.getElementById("newServerName").value.trim();
-  const icon = document.getElementById("newServerIcon").value.trim() || name.charAt(0).toUpperCase();
+  const icon = (document.getElementById("newServerIcon").value.trim() || name.charAt(0).toUpperCase()).slice(0, 2).toUpperCase();
   if (!name) return;
-  if (db && fbFns) {
-    const sref = await fbFns.addDoc(fbFns.collection(db, "servers"), { name, icon, created_at: Date.now() });
-    await fbFns.setDoc(fbFns.doc(db, "servers", sref.id, "channels", "general"), { name: "general", kind: "text", created_at: Date.now() });
-    await fbFns.setDoc(fbFns.doc(db, "servers", sref.id, "channels", "voice"), { name: "Voice Lounge", kind: "voice", created_at: Date.now() + 1 });
+  if (!db || !fbFns || !auth?.currentUser) {
+    showToast(L("Not connected", "غير متصل"), tAtt("not_connected"));
+    return;
   }
-  els.serverDialog.close();
+  const picked = Array.from(els.groupFriendPicker.querySelectorAll('input[type="checkbox"]:checked'))
+    .map((cb) => cb.value)
+    .filter((id) => state.friends.some((f) => f.id === id));
+  const member_ids = Array.from(new Set([state.profile.id, ...picked]));
+  try {
+    const gref = await fbFns.addDoc(fbFns.collection(db, "groups"), {
+      name,
+      icon,
+      owner_id: state.profile.id,
+      member_ids,
+      created_at: Date.now(),
+    });
+    const now = Date.now();
+    await fbFns.setDoc(fbFns.doc(db, "groups", gref.id, "channels", "general"), { name: "general", kind: "text", created_at: now });
+    await fbFns.setDoc(fbFns.doc(db, "groups", gref.id, "channels", "voice"), { name: "Voice Lounge", kind: "voice", created_at: now + 1 });
+    els.serverDialog.close();
+    state.groups.push({
+      id: gref.id, name, icon, owner_id: state.profile.id, member_ids, created_at: now,
+      channels: [
+        { id: "general", name: "general", kind: "text", created_at: now },
+        { id: "voice", name: "Voice Lounge", kind: "voice", created_at: now + 1 },
+      ],
+    });
+    enterGroup(gref.id);
+  } catch (err) {
+    console.error("Create group failed:", err);
+    showToast(
+      L("Could not create group", "تعذر إنشاء المجموعة"),
+      err?.code === "permission-denied"
+        ? L("Publish the updated firestore.rules (groups rules).", "انشر ملف firestore.rules المحدّث (قواعد المجموعات).")
+        : (err?.message || String(err))
+    );
+  }
 });
 
 els.channelForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const srv = state.servers.find((s) => s.id === state.activeServerId);
-  if (!srv) return;
+  const grp = currentGroup();
+  if (!grp) return;
   const name = document.getElementById("newChannelName").value.trim();
   const kind = els.newChannelKind.value || "text";
   if (!name) return;
   if (db && fbFns) {
-    await fbFns.addDoc(fbFns.collection(db, "servers", srv.id, "channels"), { name, kind, created_at: Date.now() });
-    const chSnap = await fbFns.getDocs(fbFns.query(fbFns.collection(db, "servers", srv.id, "channels"), fbFns.orderBy("created_at", "asc")));
-    srv.channels = chSnap.docs.map((c) => ({ id: c.id, ...c.data() }));
-    renderSidebar();
+    try {
+      const ref = await fbFns.addDoc(fbFns.collection(db, "groups", grp.id, "channels"), { name, kind, created_at: Date.now() });
+      grp.channels = [...(grp.channels || []), { id: ref.id, name, kind, created_at: Date.now() }];
+      grp.channels.sort((a, b) => toMillis(a.created_at) - toMillis(b.created_at));
+      renderSidebar();
+      renderMain();
+    } catch (err) {
+      console.error("Create channel failed:", err);
+      showToast(
+        L("Could not create channel", "تعذر إنشاء الروم"),
+        err?.code === "permission-denied"
+          ? L("Only the group owner can create channels. Publish the updated firestore.rules.", "فقط مالك المجموعة يمكنه إنشاء الرومات. انشر ملف firestore.rules المحدّث.")
+          : (err?.message || String(err))
+      );
+      return;
+    }
   }
   els.channelDialog.close();
 });
@@ -2660,5 +4096,5 @@ if (!isFirebaseConfigured) {
 }
 initFirebaseIfConfigured();
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js?v=7").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register("sw.js?v=9").then((reg) => reg.update()).catch(() => {});
 }

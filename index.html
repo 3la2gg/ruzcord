@@ -10,7 +10,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Ruzcord</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Auth Overlay (kept clean as requested) -->
@@ -46,8 +46,8 @@
   <div class="app-shell">
     <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
-    <!-- Column 1: Servers Rail -->
-    <nav class="servers-rail" aria-label="Servers">
+    <!-- Column 1: Groups Rail -->
+    <nav class="servers-rail" aria-label="Groups">
       <div class="rail-item active" id="homeRailItem">
         <span class="rail-pill"></span>
         <button id="homeBtn" class="server-btn home-btn active" title="Direct Messages & Friends" aria-label="Friends">
@@ -59,7 +59,7 @@
       <div class="rail-divider"></div>
       <div id="serversList" class="servers-list"></div>
       <div class="rail-item">
-        <button id="addServerBtn" class="server-btn add-btn" title="Create Server" aria-label="Create Server">
+        <button id="addServerBtn" class="server-btn add-btn" title="Create Group" aria-label="Create Group" data-i18n-title="create_group">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
             <path d="M12 5v14M5 12h14"/>
           </svg>
@@ -74,10 +74,10 @@
         <input id="dmQuickSearch" class="quick-search-input" type="text" placeholder="Find or start a conversation" data-i18n-placeholder="find_convo" />
       </div>
 
-      <!-- Server Mode Header -->
+      <!-- Group Mode Header -->
       <header id="serverSidebarHeader" class="sidebar-header hidden">
-        <span id="sidebarTitle" class="sidebar-title">Ruzcord HQ</span>
-        <button id="sidebarMenuBtn" class="icon-btn" title="Create Channel" aria-label="Create Channel">
+        <span id="sidebarTitle" class="sidebar-title">Group</span>
+        <button id="sidebarMenuBtn" class="icon-btn" title="Create Channel" aria-label="Create Channel" data-i18n-title="create_channel">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <path d="M12 5v14M5 12h14"/>
           </svg>
@@ -265,6 +265,16 @@
       <section id="chatView" class="chat-view hidden">
         <div id="messagesContainer" class="messages-container"></div>
         <form id="messageForm" class="composer-wrap">
+          <div id="mentionPopup" class="mention-popup hidden" role="listbox" aria-label="Mention suggestions"></div>
+          <div id="replyPreview" class="composer-reply hidden">
+            <span class="composer-reply-icon" aria-hidden="true">↩</span>
+            <div class="composer-reply-body">
+              <span class="composer-reply-label" data-i18n="replying_to">Replying to</span>
+              <span id="replyPreviewName" class="composer-reply-name"></span>
+              <span id="replyPreviewText" class="composer-reply-text"></span>
+            </div>
+            <button id="replyCancelBtn" type="button" class="composer-reply-cancel" aria-label="Cancel reply" title="Cancel">×</button>
+          </div>
           <div id="attachmentPreview" class="attachment-preview hidden"></div>
           <div class="composer">
             <button type="button" id="attachBtn" class="attach-btn" title="Attach image or video" aria-label="Attach image or video">
@@ -295,55 +305,92 @@
         </div>
       </div>
       <div id="membersPane" class="hidden">
-        <div class="section-header">
+        <div class="section-header members-header">
           <span id="membersHeading">MEMBERS — 0</span>
+          <button id="groupAddFriendsBtn" type="button" class="mini-plus-btn hidden" title="Add Friends" aria-label="Add Friends" data-i18n-title="group_friends">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
         </div>
         <div id="membersList" class="members-list"></div>
+        <div id="groupDangerZone" class="group-danger-zone hidden">
+          <button id="leaveGroupBtn" type="button" class="btn secondary small" data-i18n="leave_group">Leave Group</button>
+          <button id="deleteGroupBtn" type="button" class="btn danger small" data-i18n="delete_group">Delete Group</button>
+        </div>
       </div>
     </aside>
   </div>
 
-  <!-- Mini Profile Card Popover -->
+  <!-- Discord-style Profile Card Popover -->
   <dialog id="profileCardDialog" class="dialog profile-pop-dialog">
     <div class="profile-pop-card">
       <div id="popBanner" class="pop-banner"></div>
       <button type="button" class="pop-close" data-close="profileCardDialog" aria-label="Close">×</button>
       <div class="pop-body">
-        <div class="pop-avatar-wrap">
-          <div id="popAvatar" class="avatar xl">R</div>
-          <span id="popPresenceDot" class="presence-dot lg online"></span>
+        <div class="pop-identity">
+          <div class="pop-avatar-wrap">
+            <div id="popAvatar" class="avatar xl">R</div>
+            <span id="popPresenceDot" class="presence-dot lg online"></span>
+          </div>
+          <div class="pop-info">
+            <div id="popDisplayName" class="pop-name">User</div>
+            <div class="pop-handle-row">
+              <span id="popUsername" class="pop-handle">@user</span>
+              <span id="popStatus" class="pop-status"></span>
+            </div>
+          </div>
         </div>
-        <div class="pop-info">
-          <div id="popDisplayName" class="pop-name">User</div>
-          <div id="popUsername" class="pop-handle">@user</div>
-          <div id="popStatus" class="pop-status"></div>
-        </div>
+        <div id="popBadges" class="pop-badges"></div>
+        <div class="pop-divider"></div>
         <div class="pop-section">
           <span class="pop-label" data-i18n="bio">About Me</span>
           <p id="popBio" class="pop-bio-text">—</p>
         </div>
-        <button id="popMessageBtn" type="button" class="btn primary full-width" data-i18n="send_message">Message</button>
+        <div id="popMeta" class="pop-meta hidden"></div>
+        <div class="pop-actions">
+          <button id="popMessageBtn" type="button" class="btn primary" data-i18n="send_message">Message</button>
+          <button id="popEditBtn" type="button" class="btn primary hidden" data-i18n="edit_profile">Edit Profile</button>
+          <button id="popCopyBtn" type="button" class="btn secondary pop-copy-btn" title="Copy Username" aria-label="Copy Username">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </dialog>
 
-  <!-- Create Server Dialog -->
+  <!-- Create Group Dialog -->
   <dialog id="serverDialog" class="dialog">
     <form id="serverForm" class="dialog-form">
-      <h3 data-i18n="create_server">Create a Server</h3>
+      <h3 data-i18n="create_group">Create a Group</h3>
       <label>
-        <span data-i18n="server_name">Server Name</span>
+        <span data-i18n="group_name">Group Name</span>
         <input id="newServerName" type="text" maxlength="40" required />
       </label>
       <label>
-        <span data-i18n="server_icon">Short Icon (1–2 letters)</span>
+        <span data-i18n="group_icon">Short Icon (1–2 letters)</span>
         <input id="newServerIcon" type="text" maxlength="2" />
       </label>
+      <div class="group-friends-field">
+        <span class="field-title" data-i18n="group_friends">Add Friends</span>
+        <p id="groupFriendsHint" class="dialog-hint muted"></p>
+        <div id="groupFriendPicker" class="pick-list"></div>
+      </div>
       <div class="dialog-actions">
         <button type="button" class="btn secondary" data-close="serverDialog" data-i18n="cancel">Cancel</button>
         <button type="submit" class="btn primary" data-i18n="create">Create</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Add Friends to Group Dialog -->
+  <dialog id="groupAddFriendsDialog" class="dialog">
+    <div class="dialog-form">
+      <h3 data-i18n="group_add_title">Add Friends to Group</h3>
+      <p class="dialog-hint muted" data-i18n="group_add_desc">Only your friends can join this group.</p>
+      <div id="groupAddFriendsList" class="pick-list"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" data-close="groupAddFriendsDialog" data-i18n="close">Close</button>
+      </div>
+    </div>
   </dialog>
 
   <!-- Create Channel Dialog -->
@@ -383,7 +430,7 @@
           <div class="profile-preview-card">
             <div id="previewBanner" class="preview-banner"></div>
             <div class="preview-body">
-              <div class="avatar-wrap">
+              <div class="avatar-wrap preview-avatar-wrap">
                 <div id="previewAvatar" class="avatar lg">R</div>
                 <span id="previewDot" class="presence-dot online"></span>
               </div>
@@ -400,11 +447,18 @@
               <span data-i18n="display_name">Display Name</span>
               <input id="displayNameInput" type="text" maxlength="32" required />
             </label>
-            <label class="grow">
+            <label>
               <span data-i18n="avatar_color">Fallback Color</span>
               <div class="color-swatch-row">
                 <input id="avatarColorInput" type="color" value="#5865f2" />
                 <span id="avatarColorHex" class="muted">#5865f2</span>
+              </div>
+            </label>
+            <label>
+              <span data-i18n="banner_color">Banner Color</span>
+              <div class="color-swatch-row">
+                <input id="bannerColorInput" type="color" value="#5865f2" />
+                <span id="bannerColorHex" class="muted">#5865f2</span>
               </div>
             </label>
           </div>
@@ -478,7 +532,7 @@
               <input id="privacyDmToggle" type="checkbox" class="toggle-checkbox" />
             </label>
           </div>
-          <p class="muted" style="font-size:12px;">Version: v7 (Cloud Sync + Voice Rooms + Photo &amp; Video Sharing)</p>
+          <p class="muted" style="font-size:12px;">Version: v9 (Groups + Replies + Mentions + Emoji Reactions + Discord Profiles)</p>
         </div>
 
         <div class="dialog-actions sticky-actions">
@@ -508,12 +562,21 @@
     <div id="mediaViewerBody" class="media-viewer-body"></div>
   </dialog>
 
+  <!-- Emoji Picker (reactions) -->
+  <div id="emojiPicker" class="emoji-picker hidden" role="dialog" aria-label="Emoji picker">
+    <div class="emoji-picker-head">
+      <input id="emojiSearch" type="text" placeholder="Search emoji" data-i18n-placeholder="search_emojis" autocomplete="off" />
+    </div>
+    <div id="emojiTabs" class="emoji-tabs"></div>
+    <div id="emojiGrid" class="emoji-grid"></div>
+  </div>
+
   <!-- Toast Notifications -->
   <div id="toastStack" class="toast-stack"></div>
 
   <div id="remoteAudioContainer" class="hidden"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js?v=7"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>
