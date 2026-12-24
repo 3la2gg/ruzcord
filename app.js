@@ -547,6 +547,17 @@ const els = {
   popBadges: document.getElementById("popBadges"),
   popMeta: document.getElementById("popMeta"),
   popMessageBtn: document.getElementById("popMessageBtn"),
+  popFriendBtn: document.getElementById("popFriendBtn"),
+  groupContextMenu: document.getElementById("groupContextMenu"),
+  gctxEditBtn: document.getElementById("gctxEditBtn"),
+  gctxAddFriendsBtn: document.getElementById("gctxAddFriendsBtn"),
+  gctxLeaveBtn: document.getElementById("gctxLeaveBtn"),
+  gctxDeleteBtn: document.getElementById("gctxDeleteBtn"),
+  editGroupDialog: document.getElementById("editGroupDialog"),
+  editGroupForm: document.getElementById("editGroupForm"),
+  editGroupTitle: document.getElementById("editGroupTitle"),
+  editGroupName: document.getElementById("editGroupName"),
+  editGroupIcon: document.getElementById("editGroupIcon"),
   popEditBtn: document.getElementById("popEditBtn"),
   popCopyBtn: document.getElementById("popCopyBtn"),
   popSelfPanel: document.getElementById("popSelfPanel"),
@@ -707,7 +718,12 @@ function toMillis(ts) {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-function msgTime(m) { return m ? toMillis(m.created_at) : 0; }
+function msgTime(m) {
+  if (!m) return 0;
+  const srv = toMillis(m.server_ts);
+  if (srv) return srv;
+  return toMillis(m.created_at);
+}
 
 function findUserByUsername(handle) {
   const uname = cleanUsername(handle);
@@ -806,8 +822,88 @@ function openProfileCard(user) {
   if (isSelf) renderPopStatusChoices();
   els.popMessageBtn.classList.toggle("hidden", isSelf);
   els.popEditBtn.classList.toggle("hidden", !isSelf);
+  updateProfileFriendButton(merged);
   if (!els.profileCardDialog.open) els.profileCardDialog.showModal();
   positionProfileCard(isSelf);
+}
+
+
+async function sendFriendRequestTo(target) {
+  if (!db || !fbFns || !auth?.currentUser || !target?.id || target.id === state.profile.id) return;
+  const me = {
+    id: state.profile.id,
+    username: state.profile.username,
+    display_name: state.profile.display_name || state.profile.username,
+    avatar_color: state.profile.avatar_color || "#5865f2",
+    avatar_url: state.profile.avatar_url || null,
+    presence: state.profile.presence || "online",
+    custom_status: state.profile.custom_status || "",
+    created_at: Date.now(),
+  };
+  await fbFns.setDoc(fbFns.doc(db, "friendRequests", target.id, "incoming", state.profile.id), me);
+  await fbFns.setDoc(fbFns.doc(db, "friendRequests", state.profile.id, "outgoing", target.id), {
+    id: target.id,
+    username: target.username || "user",
+    display_name: target.display_name || target.username || "User",
+    avatar_color: target.avatar_color || "#5865f2",
+    avatar_url: target.avatar_url || null,
+    presence: target.presence || "offline",
+    custom_status: target.custom_status || "",
+    created_at: Date.now(),
+  });
+}
+
+function updateProfileFriendButton(user) {
+  const btn = els.popFriendBtn;
+  if (!btn) return;
+  const isSelf = !user?.id || user.id === state.profile.id;
+  btn.classList.toggle("hidden", isSelf);
+  if (isSelf) return;
+
+  const isFriend = state.friends.some((f) => f.id === user.id);
+  const incoming = state.incomingRequests.find((r) => r.id === user.id);
+  const outgoing = state.outgoingRequests.some((r) => r.id === user.id);
+
+  btn.classList.remove("danger", "accept", "secondary", "primary");
+  if (isFriend) {
+    btn.classList.add("danger");
+    btn.textContent = L("Remove Friend", "إزالة الصديق");
+    btn.onclick = async () => {
+      await removeFriend(user.id);
+      updateProfileFriendButton(user);
+    };
+  } else if (incoming) {
+    btn.classList.add("accept");
+    btn.textContent = L("Accept Request", "قبول الطلب");
+    btn.onclick = async () => {
+      await acceptFriendRequest(incoming);
+      updateProfileFriendButton(user);
+    };
+  } else if (outgoing) {
+    btn.classList.add("secondary");
+    btn.textContent = L("Cancel Request", "إلغاء الطلب");
+    btn.onclick = async () => {
+      await declineOrCancelRequest(user.id, "outgoing");
+      updateProfileFriendButton(user);
+    };
+  } else {
+    btn.classList.add("secondary");
+    btn.textContent = L("Add Friend", "إضافة صديق");
+    btn.onclick = async () => {
+      try {
+        await sendFriendRequestTo(user);
+        showToast(L("Request Sent", "تم إرسال الطلب"), `@${user.username || user.display_name || "user"}`);
+        updateProfileFriendButton(user);
+      } catch (err) {
+        showToast(
+          L("Failed to send request", "فشل إرسال الطلب"),
+          err?.code === "permission-denied"
+            ? L("Permission denied by Firestore.", "تم رفض الإذن من Firestore.")
+            : (err?.message || String(err))
+        );
+      }
+    };
+  }
 }
 
 function renderPopStatusChoices() {
@@ -1073,6 +1169,10 @@ function renderGroups() {
     btn.dataset.groupName = grp.name;
     btn.textContent = (grp.icon || grp.name.charAt(0) || "G").slice(0, 2).toUpperCase();
     btn.addEventListener("click", () => enterGroup(grp.id));
+    btn.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openGroupContextMenu(e.clientX, e.clientY, grp);
+    });
     item.append(pill, btn);
     els.serversList.appendChild(item);
   });
@@ -2366,6 +2466,7 @@ async function sendPendingMessage(entry) {
       content: entry.content,
       reactions: {},
       created_at: entry.created_at,
+      server_ts: fbFns.serverTimestamp(),
       client_id: entry.client_id,
     };
     if (entry.reply_to) payload.reply_to = entry.reply_to;
@@ -2383,7 +2484,7 @@ async function sendPendingMessage(entry) {
       state.pendingMessages = state.pendingMessages.filter((p) => p !== entry);
       cleanupPendingEntry(entry);
       if (channelId === state.activeChannelId && !state.messages.some((m) => m.client_id === entry.client_id)) {
-        state.messages = [...state.messages, { ...payload, id: `local_${entry.client_id}` }];
+        state.messages = [...state.messages, { ...payload, server_ts: null, id: `local_${entry.client_id}` }];
       }
       renderIfActiveChannel(channelId);
     }, 4000);
@@ -4231,12 +4332,90 @@ els.channelForm.addEventListener("submit", async (e) => {
 });
 
 
+
+function hideGroupContextMenu() {
+  els.groupContextMenu?.classList.add("hidden");
+  state.ctxGroup = null;
+}
+
+function openGroupContextMenu(x, y, grp) {
+  if (!els.groupContextMenu || !grp) return;
+  hideContextMenu();
+  state.ctxGroup = grp;
+  const isOwner = grp.owner_id === state.profile.id;
+
+  els.gctxEditBtn.textContent = L("Edit Group", "تعديل المجموعة");
+  els.gctxAddFriendsBtn.textContent = L("Add Friends", "إضافة أصدقاء");
+  els.gctxLeaveBtn.textContent = L("Leave Group", "مغادرة المجموعة");
+  els.gctxDeleteBtn.textContent = L("Delete Group", "حذف المجموعة");
+
+  els.gctxEditBtn.classList.toggle("hidden", !isOwner);
+  els.gctxAddFriendsBtn.classList.toggle("hidden", !isOwner);
+  els.gctxDeleteBtn.classList.toggle("hidden", !isOwner);
+  els.gctxLeaveBtn.classList.toggle("hidden", isOwner);
+
+  els.groupContextMenu.classList.remove("hidden");
+  const mw = 196, mh = 150;
+  const left = Math.min(Math.max(8, x), window.innerWidth - mw - 8);
+  const top = Math.min(Math.max(8, y), window.innerHeight - mh - 8);
+  els.groupContextMenu.style.left = `${left}px`;
+  els.groupContextMenu.style.top = `${top}px`;
+}
+
+els.groupContextMenu?.querySelectorAll(".ctx-item").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const grp = state.ctxGroup;
+    const action = btn.dataset.gctx;
+    hideGroupContextMenu();
+    if (!grp) return;
+    if (action === "edit") {
+      els.editGroupTitle.textContent = L("Edit Group", "تعديل المجموعة");
+      els.editGroupName.value = grp.name || "";
+      els.editGroupIcon.value = grp.icon || "";
+      els.editGroupForm.dataset.groupId = grp.id;
+      els.editGroupDialog.showModal();
+    } else if (action === "add_friends") {
+      if (state.mode !== "group" || state.activeGroupId !== grp.id) enterGroup(grp.id);
+      openGroupAddFriendsDialog();
+    } else if (action === "leave") {
+      await leaveGroup(grp);
+    } else if (action === "delete") {
+      await deleteGroup(grp);
+    }
+  });
+});
+
+els.editGroupForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const gid = e.currentTarget.dataset.groupId;
+  const name = els.editGroupName.value.trim();
+  const icon = (els.editGroupIcon.value.trim() || name.charAt(0).toUpperCase()).slice(0, 2).toUpperCase();
+  if (!gid || !name) return;
+  if (!db || !fbFns || !auth?.currentUser) return;
+  try {
+    await fbFns.updateDoc(fbFns.doc(db, "groups", gid), { name, icon });
+    const g = state.groups.find((x) => x.id === gid);
+    if (g) { g.name = name; g.icon = icon; }
+    renderAll();
+    els.editGroupDialog.close();
+  } catch (err) {
+    console.error("Edit group failed:", err);
+    showToast(
+      L("Could not edit group", "تعذر تعديل المجموعة"),
+      err?.code === "permission-denied"
+        ? L("Publish the updated firestore.rules.", "انشر ملف firestore.rules المحدّث.")
+        : (err?.message || String(err))
+    );
+  }
+});
+
 /* Context menu handlers */
 document.addEventListener("click", (e) => {
   if (!els.userContextMenu.contains(e.target)) hideContextMenu();
+  if (els.groupContextMenu && !els.groupContextMenu.contains(e.target)) hideGroupContextMenu();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") hideContextMenu();
+  if (e.key === "Escape") { hideContextMenu(); hideGroupContextMenu(); }
 });
 els.userContextMenu.querySelectorAll(".ctx-item").forEach((btn) => {
   btn.addEventListener("click", async () => {
@@ -4275,7 +4454,7 @@ if (!isFirebaseConfigured) {
 }
 initFirebaseIfConfigured();
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js?v=10").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register("sw.js?v=12").then((reg) => reg.update()).catch(() => {});
 }
 
 function positionProfileCard(isSelf) {

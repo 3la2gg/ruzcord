@@ -10,7 +10,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Ruzcord</title>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <!-- Auth Overlay (kept clean as requested) -->
@@ -356,6 +356,7 @@
         </div>
         <div class="pop-actions">
           <button id="popMessageBtn" type="button" class="btn primary" data-i18n="send_message">Message</button>
+          <button id="popFriendBtn" type="button" class="btn secondary hidden" data-i18n="add_friend">Add Friend</button>
           <button id="popEditBtn" type="button" class="btn primary hidden" data-i18n="edit_profile">Edit Profile</button>
           <button id="popCopyBtn" type="button" class="btn secondary pop-copy-btn" title="Copy Username" aria-label="Copy Username">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -565,6 +566,34 @@
     <button type="button" id="ctxCloseDmBtn" class="ctx-item hidden" data-ctx="close_dm" data-i18n="ctx_close_dm">Close DM</button>
   </div>
 
+  <!-- Floating Context Menu (right-click on groups) -->
+  <div id="groupContextMenu" class="context-menu hidden" role="menu">
+    <button type="button" id="gctxEditBtn" class="ctx-item" data-gctx="edit">Edit Group</button>
+    <button type="button" id="gctxAddFriendsBtn" class="ctx-item" data-gctx="add_friends">Add Friends</button>
+    <div class="ctx-sep"></div>
+    <button type="button" id="gctxLeaveBtn" class="ctx-item danger" data-gctx="leave">Leave Group</button>
+    <button type="button" id="gctxDeleteBtn" class="ctx-item danger" data-gctx="delete">Delete Group</button>
+  </div>
+
+  <!-- Edit Group Dialog -->
+  <dialog id="editGroupDialog" class="dialog">
+    <form id="editGroupForm" class="dialog-form">
+      <h3 id="editGroupTitle">Edit Group</h3>
+      <label>
+        <span data-i18n="group_name">Group Name</span>
+        <input id="editGroupName" type="text" maxlength="40" required />
+      </label>
+      <label>
+        <span data-i18n="group_icon">Short Icon (1–2 letters)</span>
+        <input id="editGroupIcon" type="text" maxlength="2" />
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" data-close="editGroupDialog" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn primary" data-i18n="save">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Fullscreen Media Viewer (click an image in chat) -->
   <dialog id="mediaViewer" class="media-viewer">
     <button id="mediaViewerClose" type="button" class="media-viewer-close" aria-label="Close">×</button>
@@ -586,6 +615,6 @@
   <div id="remoteAudioContainer" class="hidden"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js?v=11"></script>
+  <script type="module" src="app.js?v=12"></script>
 </body>
 </html>
