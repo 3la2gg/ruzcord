@@ -10,7 +10,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Ruzcord</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Auth Overlay (kept clean as requested) -->
@@ -30,9 +30,9 @@
       <div class="auth-divider"><span data-i18n="or_email">or with email</span></div>
 
       <form id="authEmailForm" class="auth-form">
-        <input id="authEmailInput" type="email" placeholder="Email" required />
-        <input id="authPasswordInput" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
-        <input id="authUsernameInput" type="text" placeholder="Username (for new accounts, e.g. r.tx1)" maxlength="32" />
+        <input id="authEmailInput" type="email" placeholder="Email" data-i18n-placeholder="ph_email" required />
+        <input id="authPasswordInput" type="password" placeholder="Password (min 6 chars)" data-i18n-placeholder="ph_password" minlength="6" required />
+        <input id="authUsernameInput" type="text" placeholder="Username (for new accounts, e.g. r.tx1)" data-i18n-placeholder="ph_username" maxlength="32" />
         <div class="auth-btn-row">
           <button type="submit" class="btn primary" data-i18n="sign_in">Sign In</button>
           <button type="button" id="authRegisterBtn" class="btn secondary" data-i18n="sign_up">Create Account</button>
@@ -222,7 +222,7 @@
             </button>
           </div>
           <form id="addFriendForm" class="add-friend-form">
-            <input id="friendTargetInput" type="text" placeholder="You can add friends with their Ruzcord username." required />
+            <input id="friendTargetInput" type="text" placeholder="You can add friends with their Ruzcord username." data-i18n-placeholder="ph_friend_target" required />
             <button type="submit" class="btn primary" data-i18n="add_friend_btn">Add Friend</button>
           </form>
           <div id="addFriendFeedback" class="feedback"></div>
@@ -265,7 +265,14 @@
       <section id="chatView" class="chat-view hidden">
         <div id="messagesContainer" class="messages-container"></div>
         <form id="messageForm" class="composer-wrap">
+          <div id="attachmentPreview" class="attachment-preview hidden"></div>
           <div class="composer">
+            <button type="button" id="attachBtn" class="attach-btn" title="Attach image or video" aria-label="Attach image or video">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+            </button>
+            <input id="attachmentInput" type="file" accept="image/*,video/*" multiple hidden />
             <input id="messageInput" type="text" placeholder="Message #general" autocomplete="off" />
             <button type="submit" class="send-btn" title="Send" aria-label="Send">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -273,6 +280,7 @@
               </svg>
             </button>
           </div>
+          <div id="attachmentFeedback" class="feedback attachment-feedback"></div>
         </form>
       </section>
     </main>
@@ -412,7 +420,7 @@
           <div class="field-row">
             <label class="grow">
               <span data-i18n="custom_status">Custom Status</span>
-              <input id="statusInput" type="text" maxlength="60" placeholder="Playing, chilling..." />
+              <input id="statusInput" type="text" maxlength="60" placeholder="Playing, chilling..." data-i18n-placeholder="ph_status" />
             </label>
             <label>
               <span data-i18n="presence">Presence</span>
@@ -470,7 +478,7 @@
               <input id="privacyDmToggle" type="checkbox" class="toggle-checkbox" />
             </label>
           </div>
-          <p class="muted" style="font-size:12px;">Version: v5 (Pending Menu + DM Privacy + Mobile Auto-Update)</p>
+          <p class="muted" style="font-size:12px;">Version: v7 (Cloud Sync + Voice Rooms + Photo &amp; Video Sharing)</p>
         </div>
 
         <div class="dialog-actions sticky-actions">
@@ -494,12 +502,18 @@
     <button type="button" id="ctxCloseDmBtn" class="ctx-item hidden" data-ctx="close_dm" data-i18n="ctx_close_dm">Close DM</button>
   </div>
 
+  <!-- Fullscreen Media Viewer (click an image in chat) -->
+  <dialog id="mediaViewer" class="media-viewer">
+    <button id="mediaViewerClose" type="button" class="media-viewer-close" aria-label="Close">×</button>
+    <div id="mediaViewerBody" class="media-viewer-body"></div>
+  </dialog>
+
   <!-- Toast Notifications -->
   <div id="toastStack" class="toast-stack"></div>
 
   <div id="remoteAudioContainer" class="hidden"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=7"></script>
 </body>
 </html>

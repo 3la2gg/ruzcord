@@ -45,6 +45,15 @@ service cloud.firestore {
                    && (request.auth.uid == userId || request.auth.uid == peerId);
     }
 
+    // Chat attachment chunks (videos / large photos sent without Firebase Storage).
+    // Only the uploader can create a chunk; any signed-in user can read/clean them up.
+    match /mediaChunks/{chunkId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update: if false;
+      allow delete: if request.auth != null;
+    }
+
     // Voice rooms per server/channel (roomId = "<serverId>__<channelId>").
     match /voiceRooms/{roomId} {
       allow read: if request.auth != null;

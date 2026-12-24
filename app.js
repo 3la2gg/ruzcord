@@ -73,6 +73,13 @@ const I18N = {
     ctx_cancel_req: "Cancel Request",
     privacy_dm_title: "Friends-Only Direct Messages",
     privacy_dm_desc: "Require people to be accepted friends before they can send you a message.",
+    ph_email: "Email",
+    ph_password: "Password (min 6 chars)",
+    ph_username: "Username (for new accounts, e.g. r.tx1)",
+    ph_status: "Playing, chilling...",
+    ph_friend_target: "Enter exact username",
+    chat_welcome: "Welcome to",
+    dm_start: "This is the start of your direct message history.",
   },
   ar: {
     auth_subtitle: "تواصل سريع ومرتّب مع أصدقائك من كل جهاز.",
@@ -141,6 +148,13 @@ const I18N = {
     ctx_cancel_req: "إلغاء الطلب",
     privacy_dm_title: "الرسائل الخاصة للأصدقاء فقط",
     privacy_dm_desc: "إلزام المستخدم بقبول طلب الصداقة قبل أن يتمكن من مراسلتك.",
+    ph_email: "البريد الإلكتروني",
+    ph_password: "كلمة المرور (6 أحرف على الأقل)",
+    ph_username: "اسم المستخدم (للحسابات الجديدة، مثال: r.tx1)",
+    ph_status: "يلعب، يسترخي...",
+    ph_friend_target: "اكتب اسم المستخدم بالضبط",
+    chat_welcome: "مرحباً بك في",
+    dm_start: "هذه بداية سجل محادثاتك الخاصة.",
   }
 };
 
@@ -180,6 +194,40 @@ function presenceLabel(p) {
 }
 
 function t(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
+
+function authErrText(err) {
+  const code = err?.code || "";
+  const ar = state.lang === "ar";
+  const map = {
+    "auth/invalid-credential": ar ? "الإيميل أو كلمة المرور غير صحيحة." : "Wrong email or password.",
+    "auth/wrong-password": ar ? "كلمة المرور غير صحيحة." : "Wrong password.",
+    "auth/user-not-found": ar ? "لا يوجد حساب بهذا الإيميل — أنشئ حساباً جديداً." : "No account with this email — create one first.",
+    "auth/invalid-email": ar ? "صيغة الإيميل غير صحيحة." : "Invalid email address.",
+    "auth/missing-password": ar ? "اكتب كلمة المرور." : "Enter your password.",
+    "auth/email-already-in-use": ar ? "هذا الإيميل مسجّل بالفعل — جرّب تسجيل الدخول." : "This email is already registered — try signing in.",
+    "auth/weak-password": ar ? "كلمة المرور يجب أن تكون 6 أحرف على الأقل." : "Password must be at least 6 characters.",
+    "auth/operation-not-allowed": ar ? "طريقة تسجيل الدخول هذه غير مفعّلة في Firebase Console (فعّل Email/Password وGoogle)." : "This sign-in method is disabled in Firebase Console (enable Email/Password and Google).",
+    "auth/unauthorized-domain": ar ? "هذا الدومين غير مسموح به في Firebase Auth → Settings → Authorized domains." : "This domain isn't authorized in Firebase Auth → Settings → Authorized domains.",
+    "auth/popup-blocked": ar ? "المتصفح منع النافذة المنبثقة — اسمح بها وجرّب مجدداً." : "Popup blocked by the browser — allow popups and try again.",
+    "auth/popup-closed-by-user": ar ? "تم إغلاق نافذة تسجيل الدخول." : "Sign-in popup was closed.",
+    "auth/network-request-failed": ar ? "تعذر الاتصال بالإنترنت." : "Network error. Check your connection.",
+    "auth/too-many-requests": ar ? "محاولات كثيرة — انتظر قليلاً ثم جرّب." : "Too many attempts — wait a moment and try again.",
+    "permission-denied": ar ? "تم رفض الإذن من Firestore — انشر ملف firestore.rules من الكونسول." : "Permission denied by Firestore — publish firestore.rules in the console.",
+  };
+  return map[code] || (err?.message || String(err));
+}
+
+let rulesWarned = false;
+function notifyRulesError(err) {
+  console.error("Firestore listener error:", err);
+  if (err?.code === "permission-denied" && !rulesWarned) {
+    rulesWarned = true;
+    showToast(
+      state.lang === "ar" ? "قواعد Firestore تحتاج تحديث" : "Firestore rules need update",
+      state.lang === "ar" ? "انشر firestore.rules من Firebase Console لتشغيل طلبات الصداقة والصوت." : "Publish firestore.rules from Firebase Console to enable friend requests and voice."
+    );
+  }
+}
 
 /* ---------- State ---------- */
 const state = {
@@ -222,9 +270,11 @@ const state = {
   deafened: false,
   pendingAvatarUrl: undefined,
   popUser: null,
+  pendingFiles: [],
+  uploading: false,
 };
 
-let db = null, auth = null, fbFns = null;
+let db = null, auth = null, fbFns = null, fbStorage = null;
 let unsubMessages = null, unsubVoiceRoom = null, unsubVoiceSignals = null;
 let localStream = null;
 const peerConnections = {};
@@ -380,6 +430,13 @@ const els = {
   ctxCloseDmBtn: document.getElementById("ctxCloseDmBtn"),
   toastStack: document.getElementById("toastStack"),
   remoteAudioContainer: document.getElementById("remoteAudioContainer"),
+  attachBtn: document.getElementById("attachBtn"),
+  attachmentInput: document.getElementById("attachmentInput"),
+  attachmentPreview: document.getElementById("attachmentPreview"),
+  attachmentFeedback: document.getElementById("attachmentFeedback"),
+  mediaViewer: document.getElementById("mediaViewer"),
+  mediaViewerBody: document.getElementById("mediaViewerBody"),
+  mediaViewerClose: document.getElementById("mediaViewerClose"),
 };
 
 /* ---------- Unique Username Helpers (Firestore atomic transaction) ---------- */
@@ -960,7 +1017,7 @@ function renderFriendsMain() {
       .map((r) => ({ ...resolveUser(r.id, r), _dir: "outgoing" }))
       .filter((r) => !q || (r.display_name || "").toLowerCase().includes(q) || (r.username || "").toLowerCase().includes(q));
     const allPending = [...incoming, ...outgoing];
-    els.friendsCountLabel.textContent = `PENDING — ${allPending.length}`;
+    els.friendsCountLabel.textContent = `${t("tab_pending")} — ${allPending.length}`;
 
     if (!allPending.length) {
       const empty = document.createElement("p");
@@ -1036,8 +1093,8 @@ function renderFriendsMain() {
     list = list.filter((f) => (f.display_name || "").toLowerCase().includes(q) || (f.username || "").toLowerCase().includes(q));
   }
 
-  const labelKey = state.friendsTab === "online" ? "ONLINE" : "ALL FRIENDS";
-  els.friendsCountLabel.textContent = `${labelKey} — ${list.length}`;
+  const labelText = state.friendsTab === "online" ? t("tab_online") : t("tab_all");
+  els.friendsCountLabel.textContent = `${labelText} — ${list.length}`;
 
   if (!list.length) {
     const empty = document.createElement("p");
@@ -1111,7 +1168,7 @@ function renderMessages() {
   wt.textContent = state.mode === "dm" && state.activeDmUser ? `@${state.activeDmUser.username}` : `#${els.headerTitle.textContent}`;
   const ws = document.createElement("p");
   ws.className = "muted";
-  ws.textContent = state.mode === "dm" ? "This is the start of your direct message history." : `Welcome to #${els.headerTitle.textContent}!`;
+  ws.textContent = state.mode === "dm" ? t("dm_start") : `${t("chat_welcome")} #${els.headerTitle.textContent}!`;
   welcome.append(wt, ws);
   c.appendChild(welcome);
 
@@ -1166,10 +1223,22 @@ function renderMessages() {
       body.appendChild(hdr);
     }
 
-    const txt = document.createElement("div");
-    txt.className = "msg-text";
-    txt.textContent = m.content || "";
-    body.appendChild(txt);
+    if (m.content) {
+      const txt = document.createElement("div");
+      txt.className = "msg-text";
+      txt.textContent = m.content;
+      body.appendChild(txt);
+    }
+
+    if (Array.isArray(m.attachments) && m.attachments.length) {
+      const attWrap = document.createElement("div");
+      attWrap.className = "msg-attachments" + (m.attachments.length > 1 ? " multi" : "");
+      m.attachments.forEach((att) => {
+        const node = buildAttachmentNode(att);
+        if (node) attWrap.appendChild(node);
+      });
+      if (attWrap.childNodes.length) body.appendChild(attWrap);
+    }
 
     // Reactions
     const rx = m.reactions || {};
@@ -1207,7 +1276,21 @@ function renderMessages() {
       del.textContent = "🗑";
       del.addEventListener("click", async () => {
         if (!db || !fbFns || !state.activeChannelId) return;
-        await fbFns.deleteDoc(fbFns.doc(db, "messages", state.activeChannelId, "items", m.id));
+        try {
+          await fbFns.deleteDoc(fbFns.doc(db, "messages", state.activeChannelId, "items", m.id));
+          if (fbStorage && fbFns.ref && fbFns.deleteObject && Array.isArray(m.attachments)) {
+            m.attachments.forEach((att) => {
+              if (att?.path) fbFns.deleteObject(fbFns.ref(fbStorage, att.path)).catch(() => {});
+            });
+          }
+          if (Array.isArray(m.attachments)) {
+            m.attachments.forEach((att) => {
+              if (att?.mid) deleteChunkedMedia(att.mid).catch(() => {});
+            });
+          }
+        } catch (err) {
+          showToast(state.lang === "ar" ? "فشل حذف الرسالة" : "Delete failed", err?.message || String(err));
+        }
       });
       acts.appendChild(del);
     }
@@ -1232,6 +1315,7 @@ async function toggleReaction(msg, emoji) {
 
 function renderRightPanel() {
   const isHome = state.mode === "friends" || state.mode === "dm";
+  els.appShell.classList.toggle("home-mode", isHome);
   els.activeNowPane.classList.toggle("hidden", !isHome);
   els.membersPane.classList.toggle("hidden", isHome);
 
@@ -1312,9 +1396,16 @@ function subscribeVoiceRoomParticipants(roomId) {
       // Deterministic offerer (lower uid offers) avoids offer glare between peers.
       if (state.joinedVoiceRoomId === roomId && db && fbFns) {
         Object.keys(next).forEach((pid) => {
-          if (pid === state.profile.id || prev[pid] || peerConnections[pid]) return;
+          // NOTE: do not skip peers already present in `prev` — the subscription is
+          // re-attached right after joining, so `prev` already contains them and the
+          // lower-uid newcomer would otherwise never send its offer.
+          if (pid === state.profile.id || peerConnections[pid]) return;
           if (state.profile.id < pid) {
-            createOffer(roomId, pid).catch((e) => console.warn("Offer error:", e));
+            createOffer(roomId, pid).catch((e) => {
+              console.warn("Offer error:", e);
+              const pc = peerConnections[pid];
+              if (pc) { try { pc.close(); } catch {} delete peerConnections[pid]; }
+            });
           }
         });
       }
@@ -1584,7 +1675,7 @@ async function ensureSeedServer() {
 
 async function loadCloudData() {
   if (!db || !fbFns) return;
-  await ensureSeedServer();
+  try { await ensureSeedServer(); } catch (err) { console.warn("Seed server skipped:", err); }
 
   fbFns.onSnapshot(fbFns.collection(db, "users"), (snap) => {
     state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1617,12 +1708,12 @@ async function loadCloudData() {
     state.requestsInitialized = true;
     updatePendingBadges();
     if (state.mode === "friends") renderFriendsMain();
-  });
+  }, (err) => notifyRulesError(err));
 
   fbFns.onSnapshot(fbFns.collection(db, "friendRequests", state.profile.id, "outgoing"), (snap) => {
     state.outgoingRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (state.mode === "friends" && state.friendsTab === "pending") renderFriendsMain();
-  });
+  }, (err) => notifyRulesError(err));
 
   fbFns.onSnapshot(fbFns.collection(db, "dmThreads", state.profile.id, "list"), (snap) => {
     state.dmThreads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1649,11 +1740,13 @@ async function initFirebaseIfConfigured() {
     const appMod = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
     const authMod = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
     const fsMod = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+    const stMod = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js");
 
     const app = appMod.initializeApp(fbConfig);
     auth = authMod.getAuth(app);
     db = fsMod.getFirestore(app);
-    fbFns = { ...authMod, ...fsMod };
+    try { fbStorage = stMod.getStorage(app); } catch (e) { fbStorage = null; }
+    fbFns = { ...authMod, ...fsMod, ...stMod };
 
     els.signOutBtn.classList.remove("hidden");
     els.accountStatusText.textContent = "Connected to Firebase Cloud (24/7 Free Tier).";
@@ -1688,14 +1781,389 @@ async function initFirebaseIfConfigured() {
       renderAll();
       await loadCloudData();
     });
-  } catch (err) { console.error("Firebase init failed:", err); }
+  } catch (err) {
+    console.error("Firebase init failed:", err);
+    els.authScreen.classList.remove("hidden");
+    els.authFeedback.textContent = "Firebase init failed: " + (err?.message || err);
+  }
+}
+
+/* ---------- Chat Attachments (Images & Videos) ---------- */
+const MAX_ATTACHMENT_MB = 25;
+const MAX_ATTACHMENTS_PER_MESSAGE = 5;
+const MAX_INLINE_ATTACHMENT_BYTES = 700000;
+const MAX_CHUNKED_MB = 15;
+const CHUNK_RAW_BYTES = 700000;
+
+function formatBytes(n) {
+  if (n === undefined || n === null) return "";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function tAtt(key) {
+  const ar = state.lang === "ar";
+  const map = {
+    only_media: ar ? "يمكن إرسال الصور والفيديو فقط." : "Only images and videos can be sent.",
+    too_big: ar ? `حجم الملف أكبر من ${MAX_ATTACHMENT_MB} ميجابايت.` : `File is larger than ${MAX_ATTACHMENT_MB} MB.`,
+    too_many: ar ? `يمكن إرفاق ${MAX_ATTACHMENTS_PER_MESSAGE} ملفات كحد أقصى في الرسالة.` : `You can attach up to ${MAX_ATTACHMENTS_PER_MESSAGE} files per message.`,
+    storage_needed: ar ? "تعذر رفع الملف. فعّل Firebase Storage وانشر storage.rules ثم أعد المحاولة." : "Upload failed. Enable Firebase Storage and deploy storage.rules, then try again.",
+    chunk_too_big: ar ? `حجم الفيديو أكبر من ${MAX_CHUNKED_MB} ميجابايت. فعّل Firebase Storage من الكونسول لإرسال ملفات أكبر.` : `Video is larger than ${MAX_CHUNKED_MB} MB. Enable Firebase Storage in the console to send bigger files.`,
+    uploading: ar ? "جارٍ الرفع..." : "Uploading...",
+    not_connected: ar ? "غير متصل بالسحابة. أعد تحميل الصفحة." : "Not connected to the cloud. Reload the page.",
+    send_failed: ar ? "فشل إرسال الرسالة: " : "Message failed: ",
+  };
+  return map[key] || key;
+}
+
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(reader.error || new Error("read failed"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function compressImage(file, maxDim = 1920, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxDim / Math.max(w, h || 1));
+        const cw = Math.max(1, Math.round(w * scale));
+        const ch = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
+        canvas.toBlob((blob) => {
+          URL.revokeObjectURL(url);
+          if (!blob) { reject(new Error("compress failed")); return; }
+          resolve({ blob, width: cw, height: ch });
+        }, "image/jpeg", quality);
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        reject(e);
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image load failed")); };
+    img.src = url;
+  });
+}
+
+async function uploadAttachment(file, channelId) {
+  const type = file.type || "";
+  const isImage = type.startsWith("image/");
+  const isVideo = type.startsWith("video/");
+  if (!isImage && !isVideo) {
+    const err = new Error(tAtt("only_media"));
+    err.userMessage = err.message;
+    throw err;
+  }
+  if (file.size > MAX_ATTACHMENT_MB * 1024 * 1024) {
+    const err = new Error(tAtt("too_big"));
+    err.userMessage = err.message;
+    throw err;
+  }
+
+  const att = {
+    name: file.name || (isImage ? "image" : "video"),
+    type,
+    size: file.size,
+    kind: isImage ? "image" : "video",
+    width: null,
+    height: null,
+  };
+  let blob = file;
+
+  // Compress large photos before uploading (GIFs are kept untouched to preserve animation).
+  if (isImage && type !== "image/gif") {
+    try {
+      const out = await compressImage(file, 1920, 0.85);
+      att.width = out.width;
+      att.height = out.height;
+      if (out.blob && out.blob.size < file.size) {
+        blob = out.blob;
+        att.type = "image/jpeg";
+        att.size = out.blob.size;
+      }
+    } catch (e) {
+      console.warn("Image compression skipped:", e);
+    }
+  }
+
+  // 1) Preferred path: Firebase Storage.
+  if (fbStorage && fbFns?.ref && fbFns?.uploadBytes && fbFns?.getDownloadURL && auth?.currentUser) {
+    try {
+      const safe = (att.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60)) || "file";
+      const path = `attachments/${channelId}/${state.profile.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safe}`;
+      const sref = fbFns.ref(fbStorage, path);
+      await fbFns.uploadBytes(sref, blob, { contentType: att.type || "application/octet-stream" });
+      const url = await fbFns.getDownloadURL(sref);
+      return { ...att, url, path };
+    } catch (err) {
+      console.warn("Storage upload failed, trying inline fallback:", err);
+    }
+  }
+
+  // 2) Fallback: embed small images/clips directly in the message (Firestore doc limit is 1 MiB).
+  const MAX_INLINE_RAW_BYTES = 520000; // base64 of 520 KB ≈ 693 KB chars + metadata < 1 MiB
+  if (isImage && type !== "image/gif") {
+    for (const [dim, quality] of [[1280, 0.78], [1024, 0.72], [860, 0.64], [700, 0.55]]) {
+      try {
+        const smaller = await compressImage(file, dim, quality);
+        if (!smaller.blob || smaller.blob.size > MAX_INLINE_RAW_BYTES) continue;
+        const dataUrl = await blobToDataURL(smaller.blob);
+        if (dataUrl.length <= MAX_INLINE_ATTACHMENT_BYTES) {
+          return { ...att, url: dataUrl, path: null, type: "image/jpeg", size: smaller.blob.size, width: smaller.width, height: smaller.height };
+        }
+      } catch (e) {
+        console.warn("Inline image fallback attempt failed:", e);
+      }
+    }
+  }
+  if (file.size <= MAX_INLINE_RAW_BYTES) {
+    try {
+      const dataUrl = await blobToDataURL(blob);
+      if (dataUrl.length <= MAX_INLINE_ATTACHMENT_BYTES) {
+        return { ...att, url: dataUrl, path: null };
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  // 3) Works without Firebase Storage (free Spark plan): split the file into
+  //    <1 MiB Firestore chunks under `mediaChunks` and rebuild a Blob in the browser.
+  if (db && fbFns?.addDoc && fbFns?.collection && auth?.currentUser) {
+    if (blob.size > MAX_CHUNKED_MB * 1024 * 1024) {
+      const tooBig = new Error(tAtt("chunk_too_big"));
+      tooBig.userMessage = tooBig.message;
+      throw tooBig;
+    }
+    try {
+      const mid = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+      const total = Math.ceil(blob.size / CHUNK_RAW_BYTES) || 1;
+      for (let idx = 0; idx < total; idx++) {
+        const slice = blob.slice(idx * CHUNK_RAW_BYTES, (idx + 1) * CHUNK_RAW_BYTES);
+        const dataUrl = await blobToDataURL(slice);
+        const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+        await fbFns.addDoc(fbFns.collection(db, "mediaChunks"), {
+          mid, idx, total, owner: state.profile.id, created_at: Date.now(), data: b64,
+        });
+      }
+      return { ...att, url: null, path: null, mid, chunked: true, size: blob.size };
+    } catch (err) {
+      console.warn("Chunked upload failed:", err);
+      const msg = err?.code === "permission-denied"
+        ? (state.lang === "ar" ? "تم رفض الإذن من Firestore — انشر firestore.rules المحدّث." : "Permission denied by Firestore — publish the updated firestore.rules.")
+        : tAtt("storage_needed");
+      const e2 = new Error(msg);
+      e2.userMessage = msg;
+      throw e2;
+    }
+  }
+
+  const err = new Error(tAtt("storage_needed"));
+  err.userMessage = err.message;
+  throw err;
+}
+
+/* Chunked media helpers (videos / large photos sent without Firebase Storage) */
+const chunkedMediaUrls = {};
+const chunkedMediaPromises = {};
+
+async function resolveAttachmentUrl(att) {
+  if (att?.url) return att.url;
+  if (!att?.chunked || !att?.mid) throw new Error("missing attachment url");
+  if (chunkedMediaUrls[att.mid]) return chunkedMediaUrls[att.mid];
+  if (!db || !fbFns) throw new Error("not connected");
+  if (!chunkedMediaPromises[att.mid]) {
+    chunkedMediaPromises[att.mid] = (async () => {
+      const snap = await fbFns.getDocs(fbFns.query(fbFns.collection(db, "mediaChunks"), fbFns.where("mid", "==", att.mid)));
+      const parts = snap.docs
+        .map((d) => ({ idx: d.data().idx, data: d.data().data }))
+        .filter((p) => typeof p.data === "string")
+        .sort((a, b) => a.idx - b.idx);
+      if (!parts.length) throw new Error("chunks not found");
+      const binParts = parts.map((p) => atob(p.data));
+      const totalLen = binParts.reduce((n, s) => n + s.length, 0);
+      const bytes = new Uint8Array(totalLen);
+      let off = 0;
+      for (const s of binParts) {
+        for (let i = 0; i < s.length; i++) bytes[off++] = s.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: att.type || "application/octet-stream" });
+      chunkedMediaUrls[att.mid] = URL.createObjectURL(blob);
+      return chunkedMediaUrls[att.mid];
+    })();
+    chunkedMediaPromises[att.mid].catch(() => { delete chunkedMediaPromises[att.mid]; });
+  }
+  return chunkedMediaPromises[att.mid];
+}
+
+async function deleteChunkedMedia(mid) {
+  if (!mid || !db || !fbFns?.getDocs) return;
+  try {
+    const snap = await fbFns.getDocs(fbFns.query(fbFns.collection(db, "mediaChunks"), fbFns.where("mid", "==", mid)));
+    await Promise.all(snap.docs.map((d) => fbFns.deleteDoc(d.ref || fbFns.doc(db, "mediaChunks", d.id)).catch(() => {})));
+  } catch (err) {
+    console.warn("Chunk cleanup failed:", err);
+  }
+}
+
+function clearPendingFiles() {
+  (state.pendingFiles || []).forEach((it) => { try { if (it.previewUrl) URL.revokeObjectURL(it.previewUrl); } catch {} });
+  state.pendingFiles = [];
+  renderPendingAttachments();
+}
+
+function renderPendingAttachments() {
+  const wrap = els.attachmentPreview;
+  if (!wrap) return;
+  const files = state.pendingFiles || [];
+  wrap.innerHTML = "";
+  wrap.classList.toggle("hidden", files.length === 0);
+  files.forEach((item, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "att-chip" + (item.uploading ? " uploading" : "");
+    const thumb = document.createElement("div");
+    thumb.className = "att-chip-thumb";
+    if (item.isImage && item.previewUrl) {
+      const img = document.createElement("img");
+      img.src = item.previewUrl;
+      img.alt = item.file.name || "image";
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = "▶";
+    }
+    const meta = document.createElement("div");
+    meta.className = "att-chip-meta";
+    const nm = document.createElement("div");
+    nm.className = "att-chip-name";
+    nm.textContent = item.uploading ? tAtt("uploading") : (item.file.name || (item.isImage ? "image" : "video"));
+    const sz = document.createElement("div");
+    sz.className = "att-chip-size";
+    sz.textContent = formatBytes(item.file.size);
+    meta.append(nm, sz);
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "att-chip-remove";
+    rm.dataset.removeAtt = String(idx);
+    rm.disabled = state.uploading;
+    rm.setAttribute("aria-label", "Remove");
+    rm.textContent = "×";
+    chip.append(thumb, meta, rm);
+    wrap.appendChild(chip);
+  });
+}
+
+function openMediaViewer(att) {
+  if (!att?.url || !els.mediaViewer) return;
+  els.mediaViewerBody.innerHTML = "";
+  if (att.kind === "image") {
+    const img = document.createElement("img");
+    img.src = att.url;
+    img.alt = att.name || "image";
+    els.mediaViewerBody.appendChild(img);
+  } else {
+    const v = document.createElement("video");
+    v.src = att.url;
+    v.controls = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    els.mediaViewerBody.appendChild(v);
+  }
+  if (!els.mediaViewer.open) els.mediaViewer.showModal();
+}
+
+function closeMediaViewer() {
+  if (!els.mediaViewer) return;
+  els.mediaViewerBody.innerHTML = "";
+  if (els.mediaViewer.open) els.mediaViewer.close();
+}
+
+function buildAttachmentNode(att) {
+  if (!att || (!att.url && !(att.chunked && att.mid))) return null;
+  const type = String(att.type || "");
+  const isImage = att.kind === "image" || type.startsWith("image/");
+  const isVideo = att.kind === "video" || type.startsWith("video/");
+
+  const wireMedia = (el, ph) => {
+    if (att.url) {
+      el.src = att.url;
+      if (ph) ph.remove();
+      return;
+    }
+    resolveAttachmentUrl(att)
+      .then((url) => { el.src = url; if (ph) ph.remove(); })
+      .catch((err) => {
+        console.warn("Resolve attachment failed:", err);
+        if (ph) ph.textContent = state.lang === "ar" ? "تعذر تحميل الملف" : "Could not load media";
+      });
+  };
+
+  if (isImage) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "msg-media msg-image";
+    btn.title = att.name || "image";
+    const img = document.createElement("img");
+    img.alt = att.name || "image";
+    img.loading = "lazy";
+    img.decoding = "async";
+    let ph = null;
+    if (!att.url) {
+      ph = document.createElement("span");
+      ph.className = "msg-media-loading";
+      ph.textContent = state.lang === "ar" ? "جارٍ التحميل..." : "Loading...";
+      btn.appendChild(ph);
+    }
+    btn.appendChild(img);
+    wireMedia(img, ph);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resolveAttachmentUrl(att)
+        .then((url) => openMediaViewer({ ...att, url, kind: "image" }))
+        .catch((err) => console.warn("Open media failed:", err));
+    });
+    return btn;
+  }
+  if (isVideo) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg-media msg-video";
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    let ph = null;
+    if (!att.url) {
+      ph = document.createElement("span");
+      ph.className = "msg-media-loading";
+      ph.textContent = state.lang === "ar" ? "جارٍ تحميل الفيديو..." : "Loading video...";
+      wrap.appendChild(ph);
+    }
+    wrap.appendChild(video);
+    wireMedia(video, ph);
+    return wrap;
+  }
+  const link = document.createElement("a");
+  if (att.url) link.href = att.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.className = "msg-file";
+  link.textContent = att.name || "file";
+  return link;
 }
 
 /* ---------- Events ---------- */
 els.authGoogleBtn.addEventListener("click", async () => {
   if (!auth || !fbFns) return;
   try { await fbFns.signInWithPopup(auth, new fbFns.GoogleAuthProvider()); }
-  catch (e) { els.authFeedback.textContent = e.message || "Google sign-in failed."; }
+  catch (e) { els.authFeedback.textContent = authErrText(e); }
 });
 
 els.authEmailForm.addEventListener("submit", async (e) => {
@@ -1703,7 +2171,7 @@ els.authEmailForm.addEventListener("submit", async (e) => {
   if (!auth || !fbFns) return;
   els.authFeedback.textContent = "";
   try { await fbFns.signInWithEmailAndPassword(auth, els.authEmailInput.value.trim(), els.authPasswordInput.value); }
-  catch (err) { els.authFeedback.textContent = err.message; }
+  catch (err) { els.authFeedback.textContent = authErrText(err); }
 });
 
 els.authRegisterBtn.addEventListener("click", async () => {
@@ -1741,7 +2209,7 @@ els.authRegisterBtn.addEventListener("click", async () => {
       username: uname, display_name: rawInput || uname, avatar_color: "#5865f2", avatar_url: null,
       bio: "", custom_status: "", presence: "online", email: cred.user.email || "",
     });
-  } catch (err) { els.authFeedback.textContent = err.message; }
+  } catch (err) { els.authFeedback.textContent = authErrText(err); }
 });
 
 els.signOutBtn.addEventListener("click", async () => {
@@ -1894,30 +2362,115 @@ els.addFriendForm.addEventListener("submit", async (e) => {
 
 els.messageForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (state.uploading) return;
   const text = els.messageInput.value.trim();
-  if (!text || !state.activeChannelId) return;
-  els.messageInput.value = "";
-  const payload = {
-    author_id: state.profile.id,
-    author: state.profile.display_name || state.profile.username,
-    author_username: state.profile.username,
-    avatar_color: state.profile.avatar_color || "#5865f2",
-    avatar_url: state.profile.avatar_url || null,
-    content: text,
-    reactions: {},
-    created_at: Date.now(),
-  };
-  if (state.mode === "dm" && state.activeDmUser) {
-    if (!canMessageUser(state.activeDmUser)) {
-      showPrivacyBlockedToast(state.activeDmUser);
-      return;
-    }
-    await upsertDmThread(state.activeDmUser);
+  const files = [...(state.pendingFiles || [])];
+  if (!text && !files.length) return;
+  if (!state.activeChannelId) return;
+  els.attachmentFeedback.className = "feedback";
+  els.attachmentFeedback.textContent = "";
+  if (!db || !fbFns || !auth?.currentUser) {
+    els.attachmentFeedback.className = "feedback err";
+    els.attachmentFeedback.textContent = tAtt("not_connected");
+    return;
   }
-  if (db && fbFns) {
-    await fbFns.addDoc(fbFns.collection(db, "messages", state.activeChannelId, "items"), payload);
+  if (state.mode === "dm" && state.activeDmUser && !canMessageUser(state.activeDmUser)) {
+    showPrivacyBlockedToast(state.activeDmUser);
+    return;
+  }
+
+  const channelId = state.activeChannelId;
+  const dmUser = state.activeDmUser;
+  const createdAtts = [];
+  state.uploading = true;
+  if (files.length) renderPendingAttachments();
+  try {
+    const attachments = [];
+    for (const item of files) {
+      item.uploading = true;
+      renderPendingAttachments();
+      const up = await uploadAttachment(item.file, channelId);
+      attachments.push(up);
+      createdAtts.push(up);
+    }
+    if (state.mode === "dm" && dmUser) await upsertDmThread(dmUser);
+    const payload = {
+      author_id: state.profile.id,
+      author: state.profile.display_name || state.profile.username,
+      author_username: state.profile.username,
+      avatar_color: state.profile.avatar_color || "#5865f2",
+      avatar_url: state.profile.avatar_url || null,
+      content: text,
+      reactions: {},
+      created_at: Date.now(),
+    };
+    if (attachments.length) payload.attachments = attachments;
+    await fbFns.addDoc(fbFns.collection(db, "messages", channelId, "items"), payload);
+    els.messageInput.value = "";
+    state.uploading = false;
+    clearPendingFiles();
+  } catch (err) {
+    for (const a of createdAtts) { if (a?.mid) deleteChunkedMedia(a.mid).catch(() => {}); }
+    console.error("Send message failed:", err);
+    els.attachmentFeedback.className = "feedback err";
+    els.attachmentFeedback.textContent = err?.code === "permission-denied"
+      ? (state.lang === "ar" ? "تم رفض الإذن من Firestore. تأكد من نشر firestore.rules." : "Permission denied by Firestore. Deploy firestore.rules.")
+      : (err?.userMessage || ((state.lang === "ar" ? tAtt("send_failed") : "Message failed: ") + (err?.message || String(err))));
+  } finally {
+    state.uploading = false;
+    (state.pendingFiles || []).forEach((it) => { it.uploading = false; });
+    renderPendingAttachments();
   }
 });
+
+/* Attachment picker, previews & media viewer */
+els.attachBtn?.addEventListener("click", () => {
+  if (!state.uploading) els.attachmentInput.click();
+});
+els.attachmentInput?.addEventListener("change", () => {
+  els.attachmentFeedback.className = "feedback";
+  els.attachmentFeedback.textContent = "";
+  const picked = Array.from(els.attachmentInput.files || []);
+  els.attachmentInput.value = "";
+  for (const file of picked) {
+    const isImage = (file.type || "").startsWith("image/");
+    const isVideo = (file.type || "").startsWith("video/");
+    if (!isImage && !isVideo) {
+      els.attachmentFeedback.className = "feedback err";
+      els.attachmentFeedback.textContent = tAtt("only_media");
+      continue;
+    }
+    if (file.size > MAX_ATTACHMENT_MB * 1024 * 1024) {
+      els.attachmentFeedback.className = "feedback err";
+      els.attachmentFeedback.textContent = `${file.name}: ${tAtt("too_big")}`;
+      continue;
+    }
+    if (state.pendingFiles.length >= MAX_ATTACHMENTS_PER_MESSAGE) {
+      els.attachmentFeedback.className = "feedback err";
+      els.attachmentFeedback.textContent = tAtt("too_many");
+      break;
+    }
+    state.pendingFiles.push({
+      file,
+      isImage,
+      isVideo,
+      previewUrl: isImage ? URL.createObjectURL(file) : "",
+      uploading: false,
+    });
+  }
+  renderPendingAttachments();
+});
+els.attachmentPreview?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-remove-att]");
+  if (!btn || state.uploading) return;
+  const idx = Number(btn.dataset.removeAtt);
+  const [removed] = state.pendingFiles.splice(idx, 1);
+  if (removed?.previewUrl) { try { URL.revokeObjectURL(removed.previewUrl); } catch {} }
+  renderPendingAttachments();
+});
+els.mediaViewerClose?.addEventListener("click", closeMediaViewer);
+els.mediaViewer?.addEventListener("click", (e) => { if (e.target === els.mediaViewer) closeMediaViewer(); });
+els.mediaViewer?.addEventListener("close", () => { if (els.mediaViewerBody) els.mediaViewerBody.innerHTML = ""; });
 
 /* Settings */
 function openSettings() {
@@ -2098,7 +2651,14 @@ els.userContextMenu.querySelectorAll(".ctx-item").forEach((btn) => {
 /* Boot */
 applyLanguage();
 renderAll();
+if (!isFirebaseConfigured) {
+  console.warn("Firebase config missing: running in local preview mode. Add config.js to enable accounts, friend requests, messages and voice.");
+  els.authScreen.classList.remove("hidden");
+  els.authFeedback.textContent = state.lang === "ar"
+    ? "إعدادات Firebase (config.js) غير موجودة، لذا التطبيق في الوضع المحلي فقط ولن تعمل الطلبات أو الصوت."
+    : "Firebase config (config.js) is missing, so the app is in local preview mode — friend requests, messages and voice will not sync.";
+}
 initFirebaseIfConfigured();
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js?v=5").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register("sw.js?v=7").then((reg) => reg.update()).catch(() => {});
 }

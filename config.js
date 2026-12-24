@@ -1,3 +1,6 @@
+// Firebase configuration for Ruzcord.
+// This file was missing from v5, which made the app run in local-only mode
+// (no accounts, no friend requests, no voice, no messages sync).
 window.RUZCORD_FIREBASE_CONFIG = {
   apiKey: "AIzaSyCF9zcv1CDsOGtyNBGL1qcg7fIzVszJymI",
   authDomain: "ruzcord-a5b14.firebaseapp.com",
