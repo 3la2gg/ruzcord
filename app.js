@@ -548,6 +548,25 @@ const els = {
   popMeta: document.getElementById("popMeta"),
   popMessageBtn: document.getElementById("popMessageBtn"),
   popFriendBtn: document.getElementById("popFriendBtn"),
+  gifBtn: document.getElementById("gifBtn"),
+  gifPicker: document.getElementById("gifPicker"),
+  gifCloseBtn: document.getElementById("gifCloseBtn"),
+  gifUrlInput: document.getElementById("gifUrlInput"),
+  gifUrlPreview: document.getElementById("gifUrlPreview"),
+  gifSendUrlBtn: document.getElementById("gifSendUrlBtn"),
+  gifFileInput: document.getElementById("gifFileInput"),
+  gifPickFileBtn: document.getElementById("gifPickFileBtn"),
+  gifSearchForm: document.getElementById("gifSearchForm"),
+  gifSearchInput: document.getElementById("gifSearchInput"),
+  gifSearchStatus: document.getElementById("gifSearchStatus"),
+  gifSearchGrid: document.getElementById("gifSearchGrid"),
+  notifSoundToggle: document.getElementById("notifSoundToggle"),
+  desktopNotifToggle: document.getElementById("desktopNotifToggle"),
+  themePresets: document.getElementById("themePresets"),
+  themeAccentInput: document.getElementById("themeAccentInput"),
+  themeAccentHex: document.getElementById("themeAccentHex"),
+  themeFontSizeSelect: document.getElementById("themeFontSizeSelect"),
+  themeResetBtn: document.getElementById("themeResetBtn"),
   groupContextMenu: document.getElementById("groupContextMenu"),
   gctxEditBtn: document.getElementById("gctxEditBtn"),
   gctxAddFriendsBtn: document.getElementById("gctxAddFriendsBtn"),
@@ -1675,7 +1694,7 @@ function appendRichText(el, content) {
   while ((match = re.exec(text))) {
     const start = match.index;
     const before = start > 0 ? text[start - 1] : "";
-    if (before && !/[\s(\[{"'>,;:!?]/.test(before)) continue;
+    if (before && !/[\s(\[{"'>,;:!?،؛]/.test(before)) continue;
     if (start > last) el.appendChild(document.createTextNode(text.slice(last, start)));
     const rawHandle = match[1];
     const handle = cleanUsername(rawHandle);
@@ -1698,14 +1717,16 @@ function appendRichText(el, content) {
 function messageMentionsMe(m) {
   const content = String((m && m.content) || "");
   const myUname = cleanUsername(state.profile.username);
-  if (!content || !myUname) return false;
+  if (!content) return false;
   const re = /@([a-zA-Z0-9._-]{2,32})/g;
   let match;
   while ((match = re.exec(content))) {
     const start = match.index;
     const before = start > 0 ? content[start - 1] : "";
-    if (before && !/[\s(\[{"'>,;:!?]/.test(before)) continue;
-    if (cleanUsername(match[1]) === myUname) return true;
+    if (before && !/[\s(\[{"'>,;:!?،؛]/.test(before)) continue;
+    const tag = cleanUsername(match[1]);
+    if (myUname && tag === myUname) return true;
+    if (tag === "everyone" || tag === "here") return true;
   }
   return false;
 }
@@ -2024,10 +2045,19 @@ function mentionCandidates(query) {
   state.friends.forEach((f) => add(f, 0));
   state.dmThreads.forEach((d) => add(d, 1));
   state.members.forEach((u) => add(u, 2));
-  return Array.from(map.values())
+  const list = Array.from(map.values())
     .sort((a, b) => a.score - b.score || String(a.user.display_name || a.user.username || "").localeCompare(String(b.user.display_name || b.user.username || "")))
     .slice(0, 6)
     .map((x) => x.user);
+  if (state.mode === "group") {
+    if (!query || "everyone".startsWith(query)) {
+      list.unshift({ id: "__everyone", username: "everyone", display_name: "Everyone", avatar_color: "#f59e0b" });
+    }
+    if (!query || "here".startsWith(query)) {
+      list.push({ id: "__here", username: "here", display_name: "Here", avatar_color: "#fbbf24" });
+    }
+  }
+  return list.slice(0, 7);
 }
 
 function renderMentionPopup(items, activeIndex) {
@@ -2168,10 +2198,21 @@ function createMessageRow(m, opts = {}) {
   }
 
   if (m.content) {
-    const txt = document.createElement("div");
-    txt.className = "msg-text";
-    appendRichText(txt, m.content);
-    body.appendChild(txt);
+    const trimmed = String(m.content).trim();
+    const isDirectGifUrl = /^https?:\/\/\S+\.gif(\?\S*)?$/i.test(trimmed);
+    if (isDirectGifUrl) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg-attachments";
+      const node = buildAttachmentNode({ url: trimmed, kind: "image", type: "image/gif", name: "GIF" });
+      if (node) wrap.appendChild(node);
+      body.appendChild(wrap);
+    } else {
+      const txt = document.createElement("div");
+      txt.className = "msg-text";
+      txt.setAttribute("dir", "auto");
+      appendRichText(txt, m.content);
+      body.appendChild(txt);
+    }
   }
 
   if (Array.isArray(m.attachments) && m.attachments.length) {
@@ -3159,7 +3200,17 @@ function subscribeMessages(channelId) {
       removed.forEach(cleanupPendingEntry);
     }
 
+    const prevIds = new Set(state.messages.map((x) => x.id));
+    const hadLoadedBefore = state.messages.length > 0;
     state.messages = visible;
+    if (hadLoadedBefore && document.hidden) {
+      const newestIncoming = visible.find((x) => !prevIds.has(x.id) && x.author_id !== state.profile.id);
+      if (newestIncoming) {
+        const mentioned = messageMentionsMe(newestIncoming);
+        playNotificationSound(mentioned);
+        sendDesktopNotification(newestIncoming.author || "Ruzcord", newestIncoming.content || "أرسل مرفقاً");
+      }
+    }
     if (channelId === state.activeChannelId) renderMessages();
   }, (err) => notifyRulesError(err));
 }
@@ -3194,6 +3245,8 @@ async function loadCloudData() {
     if (state.requestsInitialized) {
       next.forEach((req) => {
         if (!state.seenIncomingIds.has(req.id)) {
+          playNotificationSound(true);
+          sendDesktopNotification("طلب صداقة جديد", `@${req.username}`);
           showToast(
             state.lang === "ar" ? "طلب صداقة جديد!" : "New Friend Request!",
             state.lang === "ar" ? `@${req.username} أرسل لك طلب صداقة — اضغط للعرض` : `@${req.username} sent you a friend request — click to view`,
@@ -3945,7 +3998,13 @@ els.addFriendForm.addEventListener("submit", async (e) => {
   }
 });
 
-els.messageInput.addEventListener("input", () => updateMentionPopup());
+function autoResizeComposer() {
+  const el = els.messageInput;
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 160) + "px";
+}
+els.messageInput.addEventListener("input", () => { autoResizeComposer(); updateMentionPopup(); });
 els.messageInput.addEventListener("blur", () => {
   setTimeout(() => { if (document.activeElement !== els.messageInput) closeMentionPopup(); }, 120);
 });
@@ -3975,6 +4034,11 @@ els.messageInput.addEventListener("keydown", (e) => {
       closeMentionPopup();
       return;
     }
+  }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    els.messageForm.requestSubmit();
+    return;
   }
   if (e.key === "Escape" && state.replyTarget) {
     e.preventDefault();
@@ -4047,6 +4111,7 @@ els.messageForm.addEventListener("submit", async (e) => {
 
   state.pendingMessages.push(entry);
   els.messageInput.value = "";
+  autoResizeComposer();
   clearReplyTarget();
   closeMentionPopup();
   clearPendingFiles();
@@ -4442,6 +4507,287 @@ els.userContextMenu.querySelectorAll(".ctx-item").forEach((btn) => {
   });
 });
 
+
+/* ---------- v13: Notification Sound & Desktop Notifications ---------- */
+const NOTIF_SOUND_KEY = "ruzcord_notif_sound";
+const DESKTOP_NOTIF_KEY = "ruzcord_desktop_notif";
+let audioCtxNotif = null;
+
+function isNotifSoundEnabled() {
+  return localStorage.getItem(NOTIF_SOUND_KEY) !== "0";
+}
+function isDesktopNotifEnabled() {
+  return localStorage.getItem(DESKTOP_NOTIF_KEY) === "1";
+}
+
+function playNotificationSound(isMention = false) {
+  if (!isNotifSoundEnabled()) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtxNotif) audioCtxNotif = new AudioCtx();
+    if (audioCtxNotif.state === "suspended") audioCtxNotif.resume().catch(() => {});
+    const now = audioCtxNotif.currentTime;
+    const playTone = (freq, start, dur, gainVal) => {
+      const osc = audioCtxNotif.createOscillator();
+      const gain = audioCtxNotif.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + start);
+      gain.gain.setValueAtTime(0.0001, now + start);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+      osc.connect(gain);
+      gain.connect(audioCtxNotif.destination);
+      osc.start(now + start);
+      osc.stop(now + start + dur + 0.02);
+    };
+    if (isMention) {
+      playTone(660, 0, 0.14, 0.16);
+      playTone(880, 0.12, 0.18, 0.16);
+    } else {
+      playTone(587.33, 0, 0.12, 0.12);
+      playTone(783.99, 0.1, 0.16, 0.11);
+    }
+  } catch {}
+}
+
+function sendDesktopNotification(title, body) {
+  if (!isDesktopNotifEnabled()) return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const n = new Notification(title, {
+      body: String(body || "").slice(0, 120),
+      icon: "icons/icon-192.png",
+      tag: "ruzcord-msg",
+    });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch {}
+}
+
+/* ---------- v13: Theme Customization ---------- */
+const THEME_KEY = "ruzcord_theme";
+const THEME_PRESETS = {
+  default: { rail: "#0c0e13", sidebar: "#11141b", main: "#151923", panel: "#1b202c", card: "#1d2331", accent: "#6675ff" },
+  oled:    { rail: "#000000", sidebar: "#050608", main: "#090a0d", panel: "#101218", card: "#14171f", accent: "#6675ff" },
+  ash:     { rail: "#1e1f22", sidebar: "#2b2d31", main: "#313338", panel: "#232428", card: "#232428", accent: "#5865f2" },
+  warm:    { rail: "#12100f", sidebar: "#181513", main: "#1f1b18", panel: "#27221e", card: "#2d2621", accent: "#e07a5f" },
+};
+
+function hexToRgbTuple(hex) {
+  const clean = String(hex || "#6675ff").replace("#", "");
+  if (clean.length !== 6) return "102, 117, 255";
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function loadThemeSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(THEME_KEY) || "null");
+    if (raw && typeof raw === "object") return raw;
+  } catch {}
+  return { preset: "default", accent: "#6675ff", fontSize: "14.5" };
+}
+
+function applyThemeSettings(cfg) {
+  const p = THEME_PRESETS[cfg.preset] || THEME_PRESETS.default;
+  const root = document.documentElement.style;
+  const accent = cfg.accent || p.accent;
+  root.setProperty("--bg-rail", p.rail);
+  root.setProperty("--bg-sidebar", p.sidebar);
+  root.setProperty("--bg-main", p.main);
+  root.setProperty("--bg-panel", p.panel);
+  root.setProperty("--bg-card", p.card);
+  root.setProperty("--accent", accent);
+  root.setProperty("--accent-hover", shadeHex(accent, 14));
+  root.setProperty("--accent-soft", `rgba(${hexToRgbTuple(accent)}, 0.18)`);
+  root.setProperty("--chat-font-size", `${cfg.fontSize || "14.5"}px`);
+
+  if (els.themeAccentInput) els.themeAccentInput.value = accent;
+  if (els.themeAccentHex) els.themeAccentHex.textContent = accent;
+  if (els.themeFontSizeSelect) els.themeFontSizeSelect.value = String(cfg.fontSize || "14.5");
+  document.querySelectorAll(".theme-preset-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.theme === (cfg.preset || "default"));
+  });
+}
+
+function saveThemeSettings(cfg) {
+  localStorage.setItem(THEME_KEY, JSON.stringify(cfg));
+  applyThemeSettings(cfg);
+}
+
+applyThemeSettings(loadThemeSettings());
+
+els.themePresets?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".theme-preset-btn");
+  if (!btn) return;
+  const preset = btn.dataset.theme;
+  const cur = loadThemeSettings();
+  saveThemeSettings({ ...cur, preset, accent: THEME_PRESETS[preset]?.accent || cur.accent });
+});
+els.themeAccentInput?.addEventListener("input", () => {
+  const cur = loadThemeSettings();
+  saveThemeSettings({ ...cur, accent: els.themeAccentInput.value });
+});
+els.themeFontSizeSelect?.addEventListener("change", () => {
+  const cur = loadThemeSettings();
+  saveThemeSettings({ ...cur, fontSize: els.themeFontSizeSelect.value });
+});
+els.themeResetBtn?.addEventListener("click", () => {
+  saveThemeSettings({ preset: "default", accent: "#6675ff", fontSize: "14.5" });
+});
+
+/* ---------- v13: Notification toggles ---------- */
+if (els.notifSoundToggle) {
+  els.notifSoundToggle.checked = isNotifSoundEnabled();
+  els.notifSoundToggle.addEventListener("change", () => {
+    localStorage.setItem(NOTIF_SOUND_KEY, els.notifSoundToggle.checked ? "1" : "0");
+    if (els.notifSoundToggle.checked) playNotificationSound(false);
+  });
+}
+if (els.desktopNotifToggle) {
+  els.desktopNotifToggle.checked = isDesktopNotifEnabled();
+  els.desktopNotifToggle.addEventListener("change", async () => {
+    if (els.desktopNotifToggle.checked && "Notification" in window && Notification.permission === "default") {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          els.desktopNotifToggle.checked = false;
+          localStorage.setItem(DESKTOP_NOTIF_KEY, "0");
+          showToast("تم رفض الإشعارات", "فعّل صلاحية الإشعارات من إعدادات المتصفح.");
+          return;
+        }
+      } catch {}
+    }
+    localStorage.setItem(DESKTOP_NOTIF_KEY, els.desktopNotifToggle.checked ? "1" : "0");
+  });
+}
+
+/* ---------- v13: GIF Picker ---------- */
+function closeGifPicker() {
+  els.gifPicker?.classList.add("hidden");
+}
+function toggleGifPicker() {
+  if (!els.gifPicker) return;
+  closeEmojiPicker();
+  els.gifPicker.classList.toggle("hidden");
+}
+els.gifBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  toggleGifPicker();
+});
+els.gifCloseBtn?.addEventListener("click", closeGifPicker);
+document.addEventListener("click", (e) => {
+  if (!els.gifPicker || els.gifPicker.classList.contains("hidden")) return;
+  if (els.gifPicker.contains(e.target) || els.gifBtn?.contains(e.target)) return;
+  closeGifPicker();
+});
+document.querySelectorAll(".gif-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".gif-tab").forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+    const target = tab.dataset.gtab;
+    document.getElementById("gifPanelUrl")?.classList.toggle("active", target === "url");
+    document.getElementById("gifPanelUpload")?.classList.toggle("active", target === "upload");
+    document.getElementById("gifPanelSearch")?.classList.toggle("active", target === "search");
+  });
+});
+
+function sendGifUrl(rawUrl) {
+  const url = String(rawUrl || "").trim();
+  if (!/^https?:\/\//i.test(url)) {
+    showToast("رابط غير صالح", "الصق رابط GIF يبدأ بـ https://");
+    return;
+  }
+  if (!state.activeChannelId) return;
+  els.messageInput.value = url;
+  closeGifPicker();
+  if (els.gifUrlInput) els.gifUrlInput.value = "";
+  if (els.gifUrlPreview) { els.gifUrlPreview.innerHTML = ""; els.gifUrlPreview.classList.add("hidden"); }
+  els.messageForm.requestSubmit();
+}
+
+els.gifUrlInput?.addEventListener("input", () => {
+  const url = els.gifUrlInput.value.trim();
+  if (!els.gifUrlPreview) return;
+  if (/^https?:\/\//i.test(url)) {
+    els.gifUrlPreview.innerHTML = "";
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "GIF preview";
+    els.gifUrlPreview.appendChild(img);
+    els.gifUrlPreview.classList.remove("hidden");
+  } else {
+    els.gifUrlPreview.innerHTML = "";
+    els.gifUrlPreview.classList.add("hidden");
+  }
+});
+els.gifSendUrlBtn?.addEventListener("click", () => sendGifUrl(els.gifUrlInput?.value));
+
+els.gifPickFileBtn?.addEventListener("click", () => els.gifFileInput?.click());
+els.gifFileInput?.addEventListener("change", () => {
+  const file = els.gifFileInput.files?.[0];
+  els.gifFileInput.value = "";
+  if (!file) return;
+  state.pendingFiles.push({
+    file,
+    isImage: true,
+    isVideo: false,
+    previewUrl: URL.createObjectURL(file),
+    uploading: false,
+  });
+  renderPendingAttachments();
+  closeGifPicker();
+  els.messageForm.requestSubmit();
+});
+
+els.gifSearchForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = els.gifSearchInput?.value.trim();
+  if (!q || !els.gifSearchGrid || !els.gifSearchStatus) return;
+  els.gifSearchGrid.innerHTML = "";
+  const tenorKey = window.RUZCORD_TENOR_KEY || "";
+  const giphyKey = window.RUZCORD_GIPHY_KEY || "";
+  if (!tenorKey && !giphyKey) {
+    els.gifSearchStatus.textContent = "لتفعيل البحث المباشر، أضف مفتاح Tenor أو Giphy مجاني في config.js (RUZCORD_TENOR_KEY أو RUZCORD_GIPHY_KEY). حالياً استخدم تبويب رابط GIF أو رفع من الجهاز.";
+    return;
+  }
+  els.gifSearchStatus.textContent = "جارٍ البحث...";
+  try {
+    let urls = [];
+    if (tenorKey) {
+      const r = await fetch(`https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(q)}&key=${encodeURIComponent(tenorKey)}&limit=12&media_filter=gif,tinygif`);
+      const data = await r.json();
+      urls = (data.results || []).map((it) => ({
+        preview: it.media_formats?.tinygif?.url || it.media_formats?.gif?.url,
+        full: it.media_formats?.gif?.url || it.media_formats?.tinygif?.url,
+      })).filter((x) => x.full);
+    } else if (giphyKey) {
+      const r = await fetch(`https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(giphyKey)}&q=${encodeURIComponent(q)}&limit=12&rating=pg-13`);
+      const data = await r.json();
+      urls = (data.data || []).map((it) => ({
+        preview: it.images?.fixed_width_small?.url || it.images?.downsized?.url,
+        full: it.images?.downsized?.url || it.images?.original?.url,
+      })).filter((x) => x.full);
+    }
+    els.gifSearchStatus.textContent = urls.length ? "" : "لا توجد نتائج.";
+    urls.forEach(({ preview, full }) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gif-result-item";
+      const img = document.createElement("img");
+      img.src = preview;
+      img.loading = "lazy";
+      btn.appendChild(img);
+      btn.addEventListener("click", () => sendGifUrl(full));
+      els.gifSearchGrid.appendChild(btn);
+    });
+  } catch (err) {
+    els.gifSearchStatus.textContent = "تعذر البحث: " + (err?.message || err);
+  }
+});
+
 /* Boot */
 applyLanguage();
 renderAll();
@@ -4454,7 +4800,13 @@ if (!isFirebaseConfigured) {
 }
 initFirebaseIfConfigured();
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js?v=12").then((reg) => reg.update()).catch(() => {});
+  let ruzcordReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (ruzcordReloaded) return;
+    ruzcordReloaded = true;
+    window.location.reload();
+  });
+  navigator.serviceWorker.register("sw.js?v=13").then((reg) => reg.update()).catch(() => {});
 }
 
 function positionProfileCard(isSelf) {
