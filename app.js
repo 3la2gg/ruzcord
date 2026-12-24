@@ -807,6 +807,7 @@ function openProfileCard(user) {
   els.popMessageBtn.classList.toggle("hidden", isSelf);
   els.popEditBtn.classList.toggle("hidden", !isSelf);
   if (!els.profileCardDialog.open) els.profileCardDialog.showModal();
+  positionProfileCard(isSelf);
 }
 
 function renderPopStatusChoices() {
@@ -2343,7 +2344,7 @@ async function sendPendingMessage(entry) {
   try {
     if (!db || !fbFns || !auth?.currentUser) throw new Error(tAtt("not_connected"));
     const channelId = entry.channel_id;
-    if (entry.mode === "dm" && entry.dmUser) await upsertDmThread(resolveUser(entry.dmUser.id, entry.dmUser));
+    if (entry.mode === "dm" && entry.dmUser) upsertDmThread(resolveUser(entry.dmUser.id, entry.dmUser)).catch(console.warn);
 
     // Upload attachments that are not uploaded yet (already uploaded ones are reused on retry).
     if (Array.isArray(entry._files) && entry._files.length) {
@@ -3030,7 +3031,7 @@ function subscribeMessages(channelId) {
   state.scrollToBottomOnNextRender = true;
   channelTranscriptReset();
   const q = fbFns.query(fbFns.collection(db, "messages", channelId, "items"), fbFns.orderBy("created_at", "asc"));
-  unsubMessages = fbFns.onSnapshot(q, (snap) => {
+  unsubMessages = fbFns.onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
     const pendingClientIds = new Set(
       state.pendingMessages.filter((p) => p.channel_id === channelId).map((p) => p.client_id)
     );
@@ -4167,6 +4168,8 @@ els.serverForm.addEventListener("submit", async (e) => {
     .map((cb) => cb.value)
     .filter((id) => state.friends.some((f) => f.id === id));
   const member_ids = Array.from(new Set([state.profile.id, ...picked]));
+  if (Date.now() - (els.serverForm._last || 0) < 3000) return;
+  els.serverForm._last = Date.now();
   try {
     const gref = await fbFns.addDoc(fbFns.collection(db, "groups"), {
       name,
@@ -4179,6 +4182,7 @@ els.serverForm.addEventListener("submit", async (e) => {
     await fbFns.setDoc(fbFns.doc(db, "groups", gref.id, "channels", "general"), { name: "general", kind: "text", created_at: now });
     await fbFns.setDoc(fbFns.doc(db, "groups", gref.id, "channels", "voice"), { name: "Voice Lounge", kind: "voice", created_at: now + 1 });
     els.serverDialog.close();
+    state.groups = state.groups.filter((g) => g.id !== gref.id);
     state.groups.push({
       id: gref.id, name, icon, owner_id: state.profile.id, member_ids, created_at: now,
       channels: [
@@ -4272,4 +4276,25 @@ if (!isFirebaseConfigured) {
 initFirebaseIfConfigured();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js?v=10").then((reg) => reg.update()).catch(() => {});
+}
+
+function positionProfileCard(isSelf) {
+  const d = els.profileCardDialog;
+  d.removeAttribute("style");
+  d.classList.remove("at-self");
+  const r = els.selfAvatar.getBoundingClientRect();
+  if (!isSelf || !r.width) return;
+  const width = Math.min(300, window.innerWidth - 16);
+  const rtl = document.documentElement.dir === "rtl";
+  const left = rtl ? r.right + 16 - width : r.left - 16;
+  const bottom = window.innerHeight - r.top + 20;
+  d.classList.add("at-self");
+  Object.assign(d.style, {
+    position: "fixed", inset: "auto", margin: "0", padding: "0",
+    width: width + "px",
+    left: Math.max(8, Math.min(left, window.innerWidth - width - 8)) + "px",
+    bottom: bottom + "px",
+    maxHeight: (window.innerHeight - bottom - 8) + "px",
+    overflowY: "auto",
+  });
 }
