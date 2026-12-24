@@ -9,3 +9,4 @@ window.RUZCORD_FIREBASE_CONFIG = {
   messagingSenderId: "822738785762",
   appId: "1:822738785762:web:607ca6381d7ce7e11095bb"
 };
+window.RUZCORD_GIPHY_KEY = "STJ3ULZPZ5KCnUrnx2uNwM71kq5kbEQP";
